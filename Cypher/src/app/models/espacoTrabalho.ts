@@ -1,3 +1,4 @@
+import { capaVisualPublicacao } from "./capasPublicacoes.js";
 import { objetoDisponivel } from "./politicasModeracao.js";
 import { listarProjetos, formatosTrabalho } from "./projetosTrabalho.js";
 import { profissoesAtivas } from "./oportunidades.js";
@@ -191,6 +192,7 @@ function apresentar(linha: Linha, usuario: UsuarioDaSessao) {
   return {
     ...linha,
     proprio: Boolean(linha.proprio),
+    capa: capaVisualPublicacao(usuario.id, linha.modalidade, linha.id),
     papel,
     atuacoes,
     icone: linha.modalidade === "obra" && linha.tipo === "Letra" ? "pen" : modalidade.icone,
@@ -216,6 +218,7 @@ export function trabalhosDaConta(usuario: UsuarioDaSessao) {
     id:p.id as string,modalidade:'projeto' as const,titulo:p.titulo as string,autor:p.autor as string,
     tipo:formatosTrabalho.find(f=>f.id===p.modalidade)?.nome??'Projeto',metadados:p.publico?'Visível na Cypher':'Privado',
     descricao:p.descricao as string,link:'',proprio:true,papeis:'[]',papel:p.papel||'Atuação declarada',atuacoes:p.profissoes,
+    capa:capaVisualPublicacao(usuario.id, "projeto", p.id, { itensProjeto: p.itens }),
     ficha:'{}',fatos:[] as [string,string|number][],icone:'briefcase',detalhes:'/trabalhos-e-galerias/'+p.id,base:'/trabalhos-e-galerias/'+p.id
   }))];
 }

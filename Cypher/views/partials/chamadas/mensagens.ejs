@@ -105,6 +105,7 @@
             <% if (conversa.foto) { %><img src="<%= conversa.foto %>" alt=""><% } else { %><%= conversa.interlocutor.slice(0, 2).toUpperCase() %><% } %>
           <% if (conversa.identificador) { %></a><% } else { %></span><% } %>
           <div class="msg-chat-person"><h2><% if (conversa.identificador) { %><a href="/artistas/<%= encodeURIComponent(conversa.identificador.replace(/^@/, '')) %>"><%= conversa.interlocutor %></a><% } else { %><%= conversa.interlocutor %><% } %></h2><span><%= conversa.contexto %></span></div>
+          <%- include("../componentes/denunciar-item", { tipo:"conversa", id:conversa.id, rotulo:"Denunciar esta conversa" }) %>
           <details class="msg-chat-actions"><summary title="Opções da conversa" aria-label="Opções da conversa">•••</summary><div>
             <form method="post" action="/mensagens/<%= encodeURIComponent(conversa.id) %>/ocultar"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit">Ocultar da minha caixa</button></form>
             <form method="post" action="/mensagens/bloquear" data-confirm="Bloquear novos contatos desta pessoa? O histórico da conversa será preservado."><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="alvo_id" value="<%= conversa.outro %>"><button type="submit" name="acao" value="bloquear">Bloquear contato</button></form>
@@ -124,7 +125,6 @@
             <% grupo.mensagens.forEach(m => { const propria = m.autor_id === usuario.id; %>
               <article id="mensagem-<%= m.id %>" tabindex="-1" class="msg-bubble-row<%= propria ? ' is-own' : '' %>">
                 <div class="msg-bubble"><% if (m.texto) { %><p><%= m.texto %></p><% } %><%- include('anexo-mensagem', { m }) %><footer>
-                  <% if (!propria) { %><%- include("../componentes/denunciar-item", { tipo:"mensagem", id:m.id, rotulo:"Denunciar esta mensagem" }) %><% } %>
                   <time><%= hora(m.criada_em) %></time>
                   <% if (propria) { %><span class="msg-delivery<%= m.lida_em ? ' is-read' : '' %>" aria-label="<%= m.lida_em ? 'Lida' : 'Enviada' %>" title="<%= m.lida_em ? 'Lida' : 'Enviada' %>"><%= m.lida_em ? '✓✓' : '✓' %></span><% } %>
                 </footer></div>

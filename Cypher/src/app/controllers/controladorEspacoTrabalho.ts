@@ -114,7 +114,7 @@ export function espacoTrabalho(req: Request, res: Response) {
         nome: apenasObras ? "Minhas obras" : g.nome,
         todos: apenasObras ? "Ver todas as obras" : g.todos,
         quantidade: itens.length,
-        itens: secao ? itens : itens.slice(0, g.proprio ? 4 : 3),
+        itens: secao ? itens : itens.slice(0, g.proprio ? 18 : 3),
         vazio: q
           ? "Nenhum resultado para sua pesquisa."
           : profissao !== "todas"

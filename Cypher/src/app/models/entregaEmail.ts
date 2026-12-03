@@ -6,7 +6,7 @@ import { validarEmail } from "../validators/validarAutenticacao.js";
 import { montarEmailCypher, type TipoEmailCypher } from "./modelosEmail.js";
 
 export function configurarEmail() {
-  const arquivo = path.resolve(".env.local");
+  const arquivo = path.resolve(process.env.CYPHER_ENV_FILE ?? ".env.local");
   if (process.env.NODE_ENV !== "test" && fs.existsSync(arquivo))
     process.loadEnvFile(arquivo);
   const modo =

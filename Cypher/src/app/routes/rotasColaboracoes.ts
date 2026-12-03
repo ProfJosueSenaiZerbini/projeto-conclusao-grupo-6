@@ -4,6 +4,7 @@ const r = Router(),
   s = c.seguro;
 r.get("/colaboracoes", s(c.lista));
 r.get("/colaboracoes/novo", s(c.novo));
+r.get("/colaboracoes/sugestoes", s(c.sugerirDestinatarios));
 r.post("/colaboracoes", s(c.criar));
 r.get("/colaboracoes/:id", s(c.detalhe));
 r.post("/colaboracoes/:id/avaliacoes", s(c.avaliar));

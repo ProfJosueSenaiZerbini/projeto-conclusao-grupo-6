@@ -141,7 +141,8 @@ export const adquirir: Acao = (req, res) => {
     req.params.ofertaId,
     req.body
   );
-  return res.redirect(303, "/compras/" + id);
+  const p = m.pedidoBeat(uid(res), id);
+  return res.redirect(303, "/compras/" + id + (p.checkoutCatalogo && p.estado === "criando" ? "/finalizar" : ""));
 };
 export const compras: Acao = (_req, res) =>
   render(res, "compras", { itens: m.comprasBeats(uid(res)) });
@@ -149,6 +150,7 @@ export const pedido: Acao = (req, res) =>
   render(res, "pedido", {
     pedido: m.pedidoBeat(uid(res), req.params.id),
     retorno: req.query.retorno === "sim",
+    confirmouCatalogo: req.query.confirmada === "sim",
   });
 export const checkout: Acao = async (req, res) => {
   const p = m.pedidoBeat(uid(res), req.params.id);
@@ -174,7 +176,7 @@ export const confirmarCompra: Acao = (req, res) => {
       "Confirme a aquisição e as condições da oferta antes de continuar."
     );
   m.confirmarLicencaCatalogo(uid(res), req.params.id);
-  return res.redirect(303, "/compras/" + req.params.id);
+  return res.redirect(303, "/compras/" + req.params.id + "?confirmada=sim");
 };
 export const atualizar: Acao = async (req, res) => {
   await m.atualizarPedidoBeat(uid(res), req.params.id);

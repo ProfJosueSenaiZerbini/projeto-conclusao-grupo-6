@@ -132,6 +132,21 @@ function notificar(id: string, c: Linha, etapa: string) {
   );
 }
 function objeto(ator: string, tipo: string, id: string) {
+  if (tipo === "conversa") {
+    const conversa = um(
+      "SELECT participante_a,participante_b FROM conversas WHERE id=? AND (participante_a=? OR participante_b=?)",
+      id, ator, ator
+    );
+    exigir(conversa, "Você só pode denunciar uma conversa da qual participa.", 403);
+    const dono = conversa.participante_a === ator ? conversa.participante_b : conversa.participante_a;
+    const u = um("SELECT tipo_conta FROM usuarios WHERE id=?", dono);
+    exigir(
+      u && u.tipo_conta !== "administrativo",
+      "Use uma solicitação de ajuda para relatar conduta da equipe."
+    );
+    // Contexto do relato, sem copiar mensagens ou anexos privados para o chamado.
+    return { tipo, id, dono, snapshot: { tipo, id, titulo: "Conversa denunciada", autor_id: dono } };
+  }
   if (tipo === "conduta") tipo = "perfil";
   const fontes: Record<string, [string, string]> = {
     perfil: ["perfis", "usuario_id"],
@@ -604,6 +619,10 @@ export function decidirSolicitacao(
         "suspender",
         "excluir_conta",
       ].includes(decisao);
+      exigir(
+        contaAlvo || c.objeto_tipo !== "conversa",
+        "Para uma denúncia de conversa, use uma medida na conta ou conclua sem medida."
+      );
       const tipo = contaAlvo ? "perfil" : c.objeto_tipo,
         alvo = contaAlvo ? c.afetado_id : c.objeto_id;
       exigir(

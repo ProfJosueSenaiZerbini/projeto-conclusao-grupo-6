@@ -328,3 +328,94 @@
 @media(max-width:800px){.co-overview{grid-template-columns:1fr}}
 @media(max-width:650px){.co-overview-score,.co-overview-stats{padding:18px}.co-tabs{flex-wrap:nowrap;overflow-x:auto}.co-tabs a{flex:none}.co-list-heading{align-items:center}.co-card{min-height:0}}
 @media(prefers-reduced-motion:reduce){.co-card{transition:none}.co-card:hover{transform:none}}
+
+
+/* Convite de colaboração: pessoa, proposta, condições. */
+.co-compose { max-width: 970px; margin-inline: auto; }
+.co-compose-back { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 12px; }
+.co-compose-back svg, .co-compose-footer svg { width: 17px; height: 17px; }
+.co-heading.co-compose-head {
+  min-width: 0;
+  margin: 0 0 18px;
+  padding: clamp(18px, 4vw, 34px);
+  border: 1px solid var(--dc-line);
+  border-inline-start: 3px solid var(--dc-olive);
+  border-radius: 3px 15px 3px 11px;
+  background: linear-gradient(117deg, var(--dc-surface) 44%, color-mix(in srgb, var(--dc-olive) 20%, var(--dc-surface)));
+}
+.co-compose-head h1 { margin: 6px 0; }
+.co-compose-head p, .co-step-head p { margin: 0; }
+.co-compose-stamp { display: grid; flex: none; place-items: center; width: clamp(48px, 7vw, 72px); aspect-ratio: 1; border: 1px solid var(--dc-olive); border-radius: 3px 11px 3px 10px; color: var(--dc-accent); transform: rotate(-6deg); }
+.co-compose-stamp svg { width: 53%; height: 53%; }
+.co-compose-form { display: grid; gap: 14px; }
+.co-compose-step {
+  min-width: 0;
+  padding: clamp(14px, 3vw, 23px);
+  border: 1px solid var(--dc-line);
+  border-radius: 3px 13px 3px 8px;
+  background: var(--dc-card);
+}
+.co-step-head { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 17px; }
+.co-step-head > span { display: grid; place-items: center; width: 34px; height: 29px; flex: none; border: 1px solid var(--dc-olive); border-radius: 2px 6px 3px 4px; color: var(--dc-accent); font: 700 13px/1 "Space Grotesk", sans-serif; }
+.co-step-head h2 { margin: 0 0 3px; font: 700 clamp(21px, 2.5vw, 27px)/1.15 "Oswald", sans-serif; }
+.co-step-head p, .co-compose-field small, .co-compose-options small, .co-compose-reference small { color: var(--dc-muted); font-size: 13px; line-height: 1.5; }
+.co-compose-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px; }
+.co-compose-grid .co-wide { grid-column: 1/-1; }
+.co-compose-field { min-width: 0; display: grid; gap: 6px; }
+.co-compose-form .co-compose-field > label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; margin: 0; font-size: 13px; font-weight: 700; }
+.co-compose-field label small { font-weight: 400; }
+.co-compose-form .co-compose-field :is(input,select,textarea) { margin: 0; border-radius: 3px 8px 3px 6px; background: var(--dc-surface); color: var(--dc-ink); font-size: 14px; }
+.co-compose-form :is(button,a):focus-visible { outline: 2px solid var(--dc-accent); outline-offset: 2px; }
+.co-compose-form :is(input,select,textarea,summary):focus { outline: none; box-shadow: none; }
+.co-compose-form .co-compose-field:not(.co-picker):focus-within > label,
+.co-compose-options .co-check:focus-within strong,
+.co-compose-reference > summary:focus-visible {
+  text-decoration: underline 2px var(--dc-olive);
+  text-underline-offset: 4px;
+}
+.co-compose-form .co-compose-field:not(.co-picker) :is(input,select,textarea):focus {
+  background: color-mix(in srgb, var(--dc-surface) 90%, var(--dc-olive));
+}
+@media (forced-colors: active) {
+  .co-compose-form :is(input,select,textarea,summary):focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+}
+.co-picker { max-width: 640px; }
+.co-picker-input { display: grid; grid-template-columns: 32px minmax(0,1fr); align-items: stretch; border: 1px solid var(--dc-line); border-radius: 3px 8px 3px 6px; background: var(--dc-surface); }
+.co-picker-input > span { display: grid; place-items: center; color: var(--dc-accent); font: 700 19px/1 "Space Grotesk", sans-serif; }
+.co-compose-form .co-picker-input input { border: 0; padding-inline-start: 3px; }
+.co-compose-form .co-picker-input #co-destinatario:focus { outline: none; box-shadow: none; }
+.co-picker-input:focus-within > span {
+  background: var(--dc-button);
+  color: var(--dc-button-ink);
+  border-radius: 2px 0 0 5px;
+}
+@media (forced-colors: active) {
+  .co-picker-input:focus-within > span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+.co-picker-popup { margin-top: 3px; overflow: hidden; border: 1px solid var(--dc-line); border-radius: 3px 9px; background: var(--dc-surface); }
+.co-picker [hidden] { display: none !important; }
+.co-picker-message { padding: 7px 10px; margin: 0; color: var(--dc-muted); font-size: 12px; }
+.co-picker-popup ul { list-style: none; padding: 0 4px 4px; margin: 0; max-height: 258px; overflow-y: auto; }
+.co-picker-popup li { display: grid; grid-template-columns: 36px minmax(0,1fr); align-items: center; gap: 9px; cursor: pointer; border: 1px solid transparent; border-radius: 3px 8px; padding: 6px; }
+.co-picker-popup li:is(:hover,[aria-selected="true"]) { background: var(--dc-hover); border-color: var(--dc-olive); }
+.co-picker-avatar { display: grid; place-items: center; position: relative; width: 36px; aspect-ratio: 1; overflow: hidden; border-radius: 50%; border: 1px solid var(--dc-line); background: var(--dc-card); color: var(--dc-accent); font-size: 12px; font-weight: 700; }
+.co-picker-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.co-picker-person { display: grid; gap: 1px; overflow-wrap: anywhere; }
+.co-picker-selected { border-inline-start: 2px solid var(--dc-olive); color: var(--dc-ink); font-size: 13px; margin: 4px 0 0; padding-inline-start: 8px; overflow-wrap: anywhere; }
+.co-compose-reference { padding: 10px 12px; border: 1px solid var(--dc-line); border-radius: 3px 9px; }
+.co-compose-reference summary { cursor: pointer; font-weight: 700; }
+.co-compose-reference summary small { margin-inline-start: 6px; font-weight: 400; }
+.co-compose-reference[open] summary { margin-bottom: 11px; }
+.co-compose-reference .co-note { margin: 8px 0 0; }
+.co-compose-options { display: grid; gap: 8px; margin-top: 12px; }
+.co-compose-form .co-compose-options .co-check { margin: 0; padding: 9px 10px; border: 1px solid var(--dc-line); border-radius: 3px 8px; }
+.co-compose-options .co-check input { margin: 2px 0 0; }
+.co-compose-options .co-check span { display: grid; gap: 2px; }
+.co-compose-options .co-compose-consent { background: color-mix(in srgb,var(--dc-olive) 12%,var(--dc-surface)); }
+.co-compose-footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding-top: 2px; }
+@media (max-width: 620px) {
+  .co-compose-grid { grid-template-columns: minmax(0,1fr); }
+  .co-compose-head { gap: 10px; }
+  .co-compose-head .co-compose-stamp { display: none; }
+  .co-compose-footer > * { flex: 1 1 138px; }
+}

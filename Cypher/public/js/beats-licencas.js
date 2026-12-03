@@ -39,3 +39,20 @@ document.querySelectorAll("[data-beat-upload]").forEach(form => {
     }
   });
 });
+
+document.querySelectorAll("[data-beat-confirm]").forEach(form => {
+  const botao = form.querySelector("button[type=submit]");
+  const status = form.querySelector("[data-beat-confirm-status]");
+  function resetar() {
+    botao.disabled = false;
+    status.hidden = true;
+    status.textContent = "";
+  }
+  form.addEventListener("submit", evento => {
+    if (botao.disabled) return evento.preventDefault();
+    botao.disabled = true;
+    status.hidden = false;
+    status.textContent = "Confirmando sua licença…";
+  });
+  window.addEventListener("pageshow", resetar);
+});

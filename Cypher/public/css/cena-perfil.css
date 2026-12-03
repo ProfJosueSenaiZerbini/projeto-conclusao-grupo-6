@@ -909,3 +909,64 @@
 @media (prefers-reduced-motion: reduce) {
   .pf-share-icon { transition: none; }
 }
+
+
+/* Cabeçalho: métricas da comunidade e uma hierarquia única de ações. */
+.pf-meta .pf-followers {
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid var(--dc-line);
+  border-radius: 3px 8px 3px 4px;
+  color: var(--dc-ink);
+  background: var(--dc-field);
+}
+.pf-followers strong { font-variant-numeric: tabular-nums; }
+.pf-actions { max-width: 100%; min-width: 0; flex: 0 1 auto; justify-content: end; }
+.pf-actions-primary,
+.pf-actions-tools { display: flex; align-items: center; gap: 7px; }
+.pf-actions-primary { min-width: 0; flex-wrap: wrap; }
+.pf-actions :is(.pf-share, .pf-menu > summary) { width: 44px; min-height: 44px; padding: 8px; }
+.pf-actions-primary :is(.pf-button, .ci-button) { min-height: 44px; }
+.pf-actions-primary .ci-button[aria-pressed="false"] {
+  background: var(--dc-button);
+  color: var(--dc-button-ink);
+}
+.pf-menu-list { min-width: min(238px, calc(100vw - 40px)); }
+.pf-menu-report { display: flex; justify-content: end; border-top: 1px solid var(--dc-line); padding-top: 6px; margin-top: 5px; }
+.pf-menu-list .pf-menu-report > a { width: 44px; min-height: 44px; padding: 0; }
+@media (max-width: 700px) {
+  .pf-actions { justify-content: space-between; align-items: start; }
+  .pf-actions-tools { margin-inline-start: auto; }
+}
+
+
+/* A coroa fica sobre a capa, com área de toque e respiro para o retrato. */
+.pf-cover:has(.pf-cover-like) {
+  --pf-like-inset: clamp(12px, 1.4vw, 20px);
+  padding-block-start: calc(var(--pf-like-inset) + 52px);
+}
+.pf-cover-like {
+  position: absolute;
+  inset-block-start: var(--pf-like-inset);
+  inset-inline-start: var(--pf-like-inset);
+  z-index: 1;
+}
+.pf-cover-like .ci-actions { margin: 0; }
+.pf-cover-like .ci-button {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding-inline: 11px;
+  background: #171d15;
+  color: #f5f3e7;
+  border-color: #ced8af8c;
+  border-radius: 3px 10px 3px 5px;
+  font-variant-numeric: tabular-nums;
+}
+.pf-cover-like .ci-button:is(:hover, [aria-pressed="true"]) {
+  background: #2c3923;
+  border-color: #c4db9a;
+}
+.pf-cover-like .ci-button:focus-visible {
+  outline: 2px solid #e1edc8;
+  outline-offset: 2px;
+}

@@ -62,8 +62,8 @@ export function semearProducoesDemonstrativas() {
       let inseridas = 0;
       for (const p of producoesDemonstrativas) {
         if (db.prepare("SELECT 1 FROM projetos_trabalho WHERE id=?").get(p.id)) continue;
-        const midia = p.id + "-arte";
-        const arquivo = fs.readFileSync(path.resolve("public/img/cena/producoes", p.id + ".svg"));
+        const midia = p.id + "-foto-editorial";
+        const arquivo = fs.readFileSync(path.resolve("public/img/cena/producoes", p.id + ".jpg"));
         const destino = path.join(pasta, midia);
         fs.mkdirSync(pasta, { recursive: true });
         fs.writeFileSync(destino, arquivo, { flag: "wx" });
@@ -71,7 +71,7 @@ export function semearProducoesDemonstrativas() {
         db.prepare("INSERT INTO projetos_trabalho(id,autor_id,titulo,descricao,publico) VALUES(?,?,?,?,1)").run(p.id, autor, p.titulo, p.descricao);
         db.prepare(`INSERT INTO detalhes_projetos(projeto_id,modalidade,profissoes_json,papel,entregas,texto)
           VALUES(?,?,?,?,?,?)`).run(p.id, p.modalidade, JSON.stringify(p.profissoes), p.papel, p.entregas, p.texto);
-        db.prepare("INSERT INTO midias_trabalho(id,autor_id,nome,mime,bytes,publico) VALUES(?,?,?,'image/svg+xml',?,1)")
+        db.prepare("INSERT INTO midias_trabalho(id,autor_id,nome,mime,bytes,publico) VALUES(?,?,?,'image/jpeg',?,1)")
           .run(midia, autor, p.entregas, arquivo.length);
         db.prepare("INSERT INTO itens_projeto(projeto_id,tipo,origem_id,legenda,ordem) VALUES(?,'midia',?,?,0)").run(p.id, midia, p.entregas);
         db.prepare("INSERT INTO catalogo_cena(tipo,id,chave,dados_json,ficcional,atualizado_em) VALUES('projeto',?,?,?,1,?)")

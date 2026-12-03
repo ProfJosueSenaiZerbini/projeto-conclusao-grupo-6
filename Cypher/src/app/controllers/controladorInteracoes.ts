@@ -158,6 +158,7 @@ export function acao(req: Request, res: Response) {
         segue: resultado.segue,
         curtido: resultado.curtido,
         curtidas: resultado.curtidas,
+        seguidores: resultado.seguidores,
       }
     );
   const retorno =

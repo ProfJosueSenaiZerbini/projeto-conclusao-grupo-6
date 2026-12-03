@@ -58,6 +58,13 @@ export function exigirAlvoInteracao(ator: string, tipo: string, id: string) {
   return alvo;
 }
 
+export function totalSeguidoresPerfil(id: string): number {
+  return db()
+    .prepare("SELECT count(*) FROM profissionais_seguidos WHERE profissional_id=?")
+    .pluck()
+    .get(id) as number;
+}
+
 function estado(ator: string, alvo: Alvo) {
   const { tipo, id, dono } = alvo;
   const acoes = db()
@@ -91,6 +98,7 @@ function estado(ator: string, alvo: Alvo) {
     salvo: Boolean(salvo),
     curtido: Boolean(curtida.ativa),
     curtidas: curtida.total,
+    seguidores: tipo === "perfil" ? totalSeguidoresPerfil(id) : undefined,
     segue:
       tipo === "perfil" &&
       Boolean(

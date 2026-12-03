@@ -12,12 +12,60 @@
 <div class="co-list"><% itens.filter(i=>!filtro||i.estado===filtro).forEach(i=>{ %><a class="co-card" href="/colaboracoes/<%= i.id %>"><span class="co-state" data-state="<%= i.estado %>"><%= i.nomeEstado %></span><h2><%= i.titulo %></h2><p>Com <strong><%= i.outro_nome %></strong></p><span class="co-card-foot"><small>Iniciada em <%= data(i.criada_em) %><%= i.podeAvaliar?' · Avaliação disponível':'' %></small><span aria-hidden="true">↗</span></span></a><% }) %></div><% if(!itens.filter(i=>!filtro||i.estado===filtro).length){ %><div class="co-empty"><span class="co-eyebrow">Nada por aqui ainda</span><h3><%= filtro?'Nenhuma colaboração nesta situação':'Sua primeira colaboração começa com um convite' %></h3><p><%= filtro?'Veja todas as colaborações ou escolha outra situação.':'Proponha um trabalho conjunto para acompanhar convites, entregas e avaliações neste espaço.' %></p><a class="co-button co-primary" href="<%= filtro?'/colaboracoes':'/colaboracoes/novo' %>"><%= filtro?'Ver todas':'Propor colaboração' %></a></div><% } %>
 <section class="co-panel"><h2>Avaliações recebidas e liberadas</h2><% if(!recebidas.length){ %><p class="co-note">Nenhuma avaliação liberada.</p><% } %><% recebidas.forEach(a=>{ %><article class="co-review"><strong><%= a.nota.toFixed(1).replace('.',',') %> / 5</strong><p><%= a.avaliador %> · <%= a.titulo %></p><p class="co-prose"><%= a.comentario %></p><a href="/colaboracoes/<%= a.colaboracao_id %>">Consultar vínculo e solicitar revisão</a></article><% }) %></section>
 <% } %>
-<% if(tela==='novo'){ %><header class="co-heading"><div><span class="co-eyebrow">CONVITE PROFISSIONAL</span><h1>Propor colaboração</h1><p>O vínculo envolve duas pessoas. A outra parte precisa aceitar.</p></div></header>
-<form method="post" action="/colaboracoes" class="co-form co-panel"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>@ do profissional<input name="destinatario" required maxlength="25" value="<%= destinatario %>" placeholder="@profissional"></label><div class="co-fields"><label>Título do trabalho<input name="titulo" required minlength="3" maxlength="120"></label><label>Natureza do trabalho<input name="natureza" required minlength="3" maxlength="60" placeholder="Ex.: produção musical, fotografia"></label></div><label>Descrição do trabalho e dos combinados<textarea name="descricao" required minlength="10" maxlength="3000" rows="4"></textarea></label><div class="co-fields"><label>Sua função<input name="funcao_proponente" required minlength="2" maxlength="160"></label><label>Função da outra pessoa<input name="funcao_convidado" required minlength="2" maxlength="160"></label></div><label>Data / período aproximado<input name="periodo" maxlength="100"></label>
-<div class="co-fields"><label>Tipo de registro relacionado<select name="origem_tipo"><option value="">Sem registro na Cypher</option><option value="obra">Obra</option><option value="beat">Beat</option><option value="evento">Evento</option><option value="projeto">Projeto / galeria</option></select></label><label>Registro relacionado<select name="origem_id"><option value="">Nenhum</option><% referencias.forEach(r=>{ %><option value="<%= r.id %>"><%= r.titulo %> · <%= r.modalidade %></option><% }) %></select></label></div><p class="co-note">Vincular mantém o registro original e suas permissões. Escolha o tipo correspondente ao registro.</p>
-<label class="co-check"><input type="checkbox" name="exige_lancamento" value="sim"> A entrega depende de lançamento público de uma obra. A conclusão exigirá evidência e reconhecimento das duas partes.</label>
-<label class="co-check"><input type="checkbox" name="publico" value="sim"> Solicitar associação pública. A publicação dependerá também do consentimento da outra pessoa.</label>
-<label class="co-check"><input type="checkbox" name="consentimento" value="sim" required> Entendo que a colaboração começa privada e exige aceite. Após conclusão válida, as avaliações facultativas podem compor a reputação agregada, mesmo em vínculo privado. Detalhes exigem autorização bilateral.</label><button class="co-button co-primary">Enviar convite</button></form><% } %>
+<% if(tela==='novo'){ %>
+<div class="co-compose">
+  <a class="co-back co-compose-back" href="/colaboracoes"><%- icones.arrowLeft %> Minhas colaborações</a>
+  <header class="co-heading co-compose-head">
+    <div><span class="co-eyebrow">CYPHER / CONVITE PROFISSIONAL</span><h1>Propor colaboração</h1><p>Encontre quem você quer chamar e deixe os combinados claros desde o primeiro contato.</p></div>
+    <span class="co-compose-stamp" aria-hidden="true"><%- icones.handshake %></span>
+  </header>
+  <form method="post" action="/colaboracoes" class="co-form co-compose-form" data-co-compose>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <section class="co-compose-step" aria-labelledby="co-step-destino">
+      <header class="co-step-head"><span aria-hidden="true">01</span><div><h2 id="co-step-destino">Quem você quer chamar?</h2><p>Busque por nome artístico ou por parte do @.</p></div></header>
+      <div class="co-picker co-compose-field" data-co-picker>
+        <label for="co-destinatario">Profissional</label>
+        <div class="co-picker-input"><span aria-hidden="true">@</span><input id="co-destinatario" name="destinatario" required maxlength="25" pattern="@?[a-zA-Z0-9_.]{3,24}" title="Informe um @ válido ou escolha uma das sugestões." value="<%= destinatario %>" placeholder="Nome artístico ou @profissional" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="co-destino-ajuda"></div>
+        <small id="co-destino-ajuda">Escolha um resultado da lista ou digite o @ completo.</small>
+        <div class="co-picker-popup" data-co-popup hidden>
+          <p class="co-picker-message" data-co-status role="status" aria-live="polite"></p>
+          <ul id="co-destinatarios" data-co-results role="listbox" aria-label="Profissionais sugeridos" hidden></ul>
+        </div>
+        <p class="co-picker-selected" data-co-selected role="status" hidden></p>
+      </div>
+    </section>
+    <section class="co-compose-step" aria-labelledby="co-step-trabalho">
+      <header class="co-step-head"><span aria-hidden="true">02</span><div><h2 id="co-step-trabalho">Qual é o trabalho?</h2><p>Diga o que vocês vão fazer, quem assume cada parte e quando.</p></div></header>
+      <div class="co-compose-grid">
+        <div class="co-compose-field"><label for="co-titulo-trabalho">Título do trabalho</label><input id="co-titulo-trabalho" name="titulo" required minlength="3" maxlength="120" placeholder="Ex.: Clipe de Linha de Frente"></div>
+        <div class="co-compose-field"><label for="co-natureza">Natureza do trabalho</label><input id="co-natureza" name="natureza" required minlength="3" maxlength="60" placeholder="Ex.: Produção audiovisual"></div>
+        <div class="co-compose-field co-wide"><label for="co-descricao">Descrição e combinados</label><textarea id="co-descricao" name="descricao" required minlength="10" maxlength="3000" rows="4" placeholder="O que será feito? Combine as entregas e os detalhes que importam."></textarea></div>
+        <div class="co-compose-field"><label for="co-funcao-proponente">Sua função</label><input id="co-funcao-proponente" name="funcao_proponente" required minlength="2" maxlength="160" placeholder="Ex.: Roteiro e direção"></div>
+        <div class="co-compose-field"><label for="co-funcao-convidado">Função da outra pessoa</label><input id="co-funcao-convidado" name="funcao_convidado" required minlength="2" maxlength="160" placeholder="Ex.: Fotografia e montagem"></div>
+        <div class="co-compose-field co-wide"><label for="co-periodo">Data ou período <small>Opcional</small></label><input id="co-periodo" name="periodo" maxlength="100" placeholder="Ex.: segunda quinzena de dezembro"></div>
+      </div>
+    </section>
+    <section class="co-compose-step" aria-labelledby="co-step-visibilidade">
+      <header class="co-step-head"><span aria-hidden="true">03</span><div><h2 id="co-step-visibilidade">Vínculo e visibilidade</h2><p>O convite começa privado. A outra pessoa precisa aceitar.</p></div></header>
+      <details class="co-compose-reference">
+        <summary>Vincular um registro da Cypher <small>Opcional</small></summary>
+        <div class="co-compose-grid">
+          <div class="co-compose-field"><label for="co-origem-tipo">Tipo de registro</label><select id="co-origem-tipo" name="origem_tipo"><option value="">Sem vínculo</option><option value="obra">Obra</option><option value="beat">Beat</option><option value="evento">Evento</option><option value="projeto">Projeto / galeria</option></select></div>
+          <div class="co-compose-field"><label for="co-origem-id">Registro relacionado</label><select id="co-origem-id" name="origem_id"><option value="">Nenhum</option><% referencias.forEach(r=>{ %><option value="<%= r.id %>" data-modalidade="<%= r.modalidade %>"><%= r.titulo %> · <%= r.modalidade %></option><% }) %></select></div>
+        </div>
+        <p class="co-note">O vínculo respeita as permissões do registro original.</p>
+      </details>
+      <div class="co-compose-options">
+        <label class="co-check"><input type="checkbox" name="exige_lancamento" value="sim"><span><strong>A entrega depende do lançamento público de uma obra</strong><small>A conclusão exigirá evidência e reconhecimento das duas partes.</small></span></label>
+        <label class="co-check"><input type="checkbox" name="publico" value="sim"><span><strong>Solicitar associação pública</strong><small>Só será publicada se a outra pessoa também consentir.</small></span></label>
+        <label class="co-check co-compose-consent"><input type="checkbox" name="consentimento" value="sim" required><span><strong>Entendo as condições do convite</strong><small>Após conclusão válida, avaliações opcionais podem compor a reputação agregada, mesmo em vínculo privado. A exibição dos detalhes exige autorização das duas partes.</small></span></label>
+      </div>
+    </section>
+    <footer class="co-compose-footer"><a class="co-button" href="/colaboracoes">Cancelar</a><button type="submit" class="co-button co-primary">Enviar convite <%- icones.arrowUpRight %></button></footer>
+  </form>
+</div>
+<script src="/js/convite-colaboracao.js" defer></script>
+<% } %>
 <% if(tela==='detalhe'){ %>
 <a class="co-back" href="/colaboracoes">← Minhas colaborações</a><header class="co-heading"><div><span class="co-state"><%= c.nomeEstado %></span><h1><%= c.titulo %></h1><p>Com <%= c.outro_nome %> · <%= c.natureza %></p></div></header>
 <section class="co-panel"><h2>Contexto do trabalho</h2><p class="co-prose"><%= c.descricao %></p><dl class="co-facts"><div><dt>Seu papel</dt><dd><%= c.eProponente?c.funcao_proponente:c.funcao_convidado %></dd></div><div><dt>Papel da outra pessoa</dt><dd><%= c.eProponente?c.funcao_convidado:c.funcao_proponente %></dd></div><div><dt>Período</dt><dd><%= c.periodo||'Não informado' %></dd></div><div><dt>Associação</dt><dd><%= c.publico_a&&c.publico_b&&c.aceita_em?'Pública por consentimento bilateral':'Privada' %></dd></div></dl>

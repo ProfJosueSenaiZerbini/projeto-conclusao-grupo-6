@@ -1,4 +1,9 @@
-<a class="side-link<%= ativo ? ' active' : '' %>" href="<%= link.href %>" aria-label="<%= link.label %><%= link.count > 0 ? ', ' + link.count + ' não lidas' : '' %>" title="<%= link.label %>" <%- ativo ? 'aria-current="page"' : '' %>>
+<% const cartaoDaSidebar = typeof cartaoPerfil !== 'undefined' && cartaoPerfil;
+   const capaDaSidebar = cartaoDaSidebar && typeof capaCartaoPerfil === 'string' ? capaCartaoPerfil : ''; %>
+<a class="side-link<%= cartaoDaSidebar ? ' sidebar-profile-card' : '' %><%= ativo ? ' active' : '' %>" href="<%= link.href %>" aria-label="<%= link.label %><%= link.count > 0 ? ', ' + link.count + ' não lidas' : '' %>" title="<%= link.label %>" <%- ativo ? 'aria-current="page"' : '' %>>
+  <% if (cartaoDaSidebar) { %>
+    <span class="sidebar-profile-art" aria-hidden="true"><% if (capaDaSidebar) { %><img src="<%= capaDaSidebar %>" alt="" decoding="async"><% } %></span>
+  <% } %>
   <span class="side-icon lucide-icon<%= link.avatar ? ' sidebar-avatar avatar' : ' cy-nav-glyph' %>" aria-hidden="true">
     <% if (link.avatar) { %><%- include('avatar-usuario') %><% } else { %><%- include("icone-navegacao", { destino: link.href }) %><% } %>
     <% if (link.count > 0) { %><span class="sidebar-unread-dot"></span><% } %>

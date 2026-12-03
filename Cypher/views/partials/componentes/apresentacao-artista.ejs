@@ -7,10 +7,16 @@
    const slug = encodeURIComponent(pessoa.handle.replace(/^@/, ''));
    const publica = '/artistas/' + slug;
    const temPublico = !a.proprio || pessoa.profilePublic;
+   const interacaoPerfil = a.outraPessoa && typeof interacao === "function" ? interacao("perfil", pessoa.id) : null;
+   const retornoProprio = !a.proprio && !a.outraPessoa && typeof usuario !== "undefined" && usuario.id === pessoa.id;
+   const maisAcoes = (a.editavel && temPublico) || retornoProprio || a.propor || a.representar || a.outraPessoa;
 %>
 <article class="pf-identity" aria-labelledby="artista-nome">
   <div class="pf-cover<%= capa ? ' has-art' : '' %><%= a.selo ? ' pf-cover-com-selo' : '' %>">
     <% if (capa) { %><img class="pf-cover-art" src="<%= capa %>" alt="" fetchpriority="high"><% } %>
+    <% if (interacaoPerfil) { %>
+      <div class="pf-cover-like"><%- include('acoes-conteudo', {tipo:'perfil', id:pessoa.id, ocultarSeguir:true}) %></div>
+    <% } %>
     <div class="pf-signature">
       <div class="pf-portrait" aria-hidden="true"><% if (retrato) { %><img src="<%= retrato %>" alt="" fetchpriority="high"><% } else { %><span><%= pessoa.initials %></span><% } %></div>
       <div class="pf-names"><h2 id="artista-nome"><%= nome %></h2>
@@ -35,34 +41,42 @@
         <% if (pessoa.biography.length > 165) { %><a class="pf-inline" href="<%= a.url('sobre') %>">Ler biografia</a><% } %></p>
       <% } %>
       <div class="pf-meta">
+        <span class="pf-followers" data-pf-followers="<%= pessoa.id %>" aria-live="polite" aria-atomic="true">
+          <%- icones.users %><strong data-pf-followers-total><%= a.seguidores.toLocaleString('pt-BR') %></strong>
+          <span data-pf-followers-label><%= a.seguidores === 1 ? 'seguidor' : 'seguidores' %></span>
+        </span>
         <% if (pessoa.city) { %><span><%- icones.mapPin %><%= pessoa.city %></span><% } %>
         <% if (pessoa.availability) { %><span><%- icones.briefcase %><%= pessoa.availabilityLabel %></span><% } %>
         <% if (a.rep) { %><a href="<%= a.url('avaliacoes') %>"><span aria-hidden="true">☆</span><%= a.rep.media === null ? a.rep.estado : a.rep.media.toFixed(1).replace('.',',') + ' / 5 · ' + a.rep.avaliacoes + ' avaliações' %></a><% } %>
       </div>
     </div>
     <div class="pf-actions">
-      <% if (a.editavel) { %><a class="pf-button primary" href="/perfil?editar=1#editar-perfil"><%- icones.pen %>Editar perfil</a><% } %>
-      <% if (a.outraPessoa) { %><%- include('acoes-conteudo',{tipo:'perfil',id:pessoa.id}) %><% } %>
-      <% if (a.conversa) { %><a class="pf-button" href="/mensagens/<%= encodeURIComponent(a.conversa) %>"><%- icones.messageCircle %> Mandar mensagem</a>
-      <% } else if (a.iniciarConversa) { %><form method="post" action="/mensagens/iniciar"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="alvo_id" value="<%= pessoa.id %>"><button class="pf-button" type="submit"><%- icones.messageCircle %> Mandar mensagem</button></form>
-      <% } else if (a.outraPessoa && pessoa.contact) { %><a class="pf-button" href="<%= a.url('sobre').split('#')[0] %>#contato">Contato</a><% } %>
-      <% if (temPublico) { %>
-        <button class="pf-button pf-share" type="button" data-share-profile="<%= publica %>"><span class="pf-share-icon" aria-hidden="true"><%- icones.share %></span><span data-share-label>Compartilhar perfil</span></button>
-        <span class="pf-sr" data-share-status role="status"></span>
-      <% } %>
-      <% if (a.outraPessoa) { %><%- include("denunciar-item",{tipo:"perfil",id:pessoa.id,rotulo:"Denunciar este perfil"}) %><% } %>
-      <% if ((a.editavel && temPublico) || a.propor || a.representar || (!a.proprio && !a.outraPessoa && typeof usuario !== 'undefined' && usuario.id === pessoa.id)) { %>
-        <details class="pf-menu"><summary class="pf-button" aria-label="Mais ações do perfil"><%- icones.more %></summary>
-          <div class="pf-menu-list">
-            <% if (a.editavel) { %>
-              <% if (temPublico) { %><a href="<%= publica %>">Ver perfil público</a><% } %>
-            <% } %>
-            <% if (!a.proprio && !a.outraPessoa && typeof usuario !== 'undefined' && usuario.id === pessoa.id) { %><a href="/perfil">Voltar ao meu perfil</a><% } %>
-            <% if (a.propor) { %><a href="/colaboracoes/novo?destinatario=<%= encodeURIComponent(pessoa.handle) %>">Propor colaboração</a><% } %>
-            <% if (a.representar) { %><a href="/representacoes?destinatario=<%= encodeURIComponent(pessoa.handle) %>">Propor representação</a><% } %>
-          </div>
-        </details>
-      <% } %>
+      <div class="pf-actions-primary">
+        <% if (a.editavel) { %><a class="pf-button primary" href="/perfil?editar=1#editar-perfil"><%- icones.pen %>Editar perfil</a><% } %>
+        <% if (interacaoPerfil && (interacaoPerfil.podeSeguir || interacaoPerfil.segue)) { %>
+          <%- include('acoes-conteudo',{tipo:'perfil',id:pessoa.id,ocultarCurtida:true}) %>
+        <% } %>
+        <% if (a.conversa) { %><a class="pf-button" href="/mensagens/<%= encodeURIComponent(a.conversa) %>"><%- icones.messageCircle %> Mensagem</a>
+        <% } else if (a.iniciarConversa) { %><form method="post" action="/mensagens/iniciar"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="alvo_id" value="<%= pessoa.id %>"><button class="pf-button" type="submit"><%- icones.messageCircle %> Mensagem</button></form>
+        <% } else if (a.outraPessoa && pessoa.contact) { %><a class="pf-button" href="<%= a.url('sobre').split('#')[0] %>#contato">Contato</a><% } %>
+      </div>
+      <div class="pf-actions-tools">
+        <% if (temPublico) { %>
+          <button class="pf-button pf-share" type="button" data-share-profile="<%= publica %>" title="Compartilhar perfil"><span class="pf-share-icon" aria-hidden="true"><%- icones.share %></span><span class="pf-sr" data-share-label>Compartilhar perfil</span></button>
+          <span class="pf-sr" data-share-status role="status"></span>
+        <% } %>
+        <% if (maisAcoes) { %>
+          <details class="pf-menu"><summary class="pf-button" aria-label="Mais ações do perfil" title="Mais ações do perfil"><%- icones.more %></summary>
+            <div class="pf-menu-list">
+              <% if (a.editavel && temPublico) { %><a href="<%= publica %>">Ver perfil público</a><% } %>
+              <% if (retornoProprio) { %><a href="/perfil">Voltar ao meu perfil</a><% } %>
+              <% if (a.propor) { %><a href="/colaboracoes/novo?destinatario=<%= encodeURIComponent(pessoa.handle) %>">Propor colaboração</a><% } %>
+              <% if (a.representar) { %><a href="/representacoes?destinatario=<%= encodeURIComponent(pessoa.handle) %>">Propor representação</a><% } %>
+              <% if (a.outraPessoa) { %><div class="pf-menu-report"><%- include("denunciar-item",{tipo:"perfil",id:pessoa.id,rotulo:"Denunciar este perfil"}) %></div><% } %>
+            </div>
+          </details>
+        <% } %>
+      </div>
     </div>
   </div>
 </article>

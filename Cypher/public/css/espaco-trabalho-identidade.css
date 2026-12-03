@@ -368,3 +368,24 @@
     border: 1px solid ButtonText;
   }
 }
+
+/* Mesmo trilho da Descoberta, com a largura dos cartões do Espaço de Trabalho. */
+.et-workspace .et-grid.et-trilho {
+  --et-gutter: clamp(10px, 1.15vw, 18px);
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - var(--et-gutter) * 3) / 4);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+  padding-bottom: 10px;
+  scrollbar-width: thin;
+}
+.et-workspace .et-trilho > .et-card { scroll-snap-align: start; }
+.et-workspace .et-workspace-rail:has(> .dc-rail-nav:not([hidden])) > .et-trilho { scrollbar-width: none; }
+@media (max-width: 1150px) {
+  .et-workspace .et-grid.et-trilho { grid-auto-columns: calc((100% - var(--et-gutter) * 2) / 3); }
+}
+@media (max-width: 680px) {
+  .et-workspace .et-grid.et-trilho { grid-auto-columns: minmax(155px, 44%); }
+}

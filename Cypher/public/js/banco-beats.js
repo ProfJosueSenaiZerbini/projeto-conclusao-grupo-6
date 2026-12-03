@@ -62,6 +62,7 @@
   // Uma única fonte de áudio mantém as prévias do destaque e do catálogo sincronizadas.
   const previas = [...pagina.querySelectorAll("[data-beat-preview]")];
   const audio = new Audio();
+  audio.addEventListener("play", () => document.dispatchEvent(new CustomEvent("cypher:audio-play", { detail: audio })));
   audio.preload = "none";
   let atual = null;
   let requisicao = 0;

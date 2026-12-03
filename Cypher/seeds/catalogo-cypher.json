@@ -9242,7 +9242,7 @@
         "id": "demo-cx-luz-de-concreto",
         "autor_id": "cena-perfil-yanbello",
         "titulo": "Luz de Concreto",
-        "descricao": "Ensaio fotográfico fictício sobre os bastidores de uma roda de rima: retratos, gestos e o contraste entre a luz da praça e o concreto do bairro.",
+        "descricao": "Quando o poste acende, a praça vira palco. Este ensaio acompanha a roda de rima por dentro: o círculo se formando e o microfone mudando de mão entre os versos.",
         "publico": 1,
         "criado_em": "2026-11-26 19:28:34"
       },
@@ -9250,7 +9250,7 @@
         "id": "demo-cx-muros-em-dialogo",
         "autor_id": "cena-perfil-speto",
         "titulo": "Muros em Diálogo",
-        "descricao": "Projeto fictício de grafite que transforma histórias do bairro em um mural de letras e figuras, do primeiro estudo de cor à composição final.",
+        "descricao": "Um muro áspero, duas cores fortes e uma conversa com a rua. O projeto alterna formas geométricas e vazios para que a pintura funcione tanto do outro lado da calçada quanto de perto.",
         "publico": 1,
         "criado_em": "2026-11-26 19:28:34"
       },
@@ -9258,7 +9258,7 @@
         "id": "demo-cx-radio-de-escadaria",
         "autor_id": "demo-cx-estudio-quarteirao",
         "titulo": "Rádio de Escadaria",
-        "descricao": "Uma crônica sobre as caixas de som, os pregões e as conversas que desenham a paisagem sonora de uma feira de bairro.",
+        "descricao": "A feira abre antes de aparecer. Pregões, caixa de som e conversa de balcão guiam uma crônica de escuta pela escadaria do bairro.",
         "publico": 1,
         "criado_em": "2026-11-27 09:34:50"
       },
@@ -9266,7 +9266,7 @@
         "id": "demo-cx-fora-do-quadro",
         "autor_id": "demo-cx-estudio-quarteirao",
         "titulo": "Fora do Quadro",
-        "descricao": "Storyboard para um curta de dança urbana, com três enquadramentos que acompanham a travessia de uma passarela.",
+        "descricao": "Um curta de dança urbana pensado em três planos. O corpo entra pequeno na passarela, toma o quadro no giro e deixa só o eco do movimento no corte final.",
         "publico": 1,
         "criado_em": "2026-11-27 09:34:50"
       },
@@ -9274,7 +9274,7 @@
         "id": "demo-cx-tipo-de-esquina",
         "autor_id": "demo-cx-estudio-quarteirao",
         "titulo": "Tipo de Esquina",
-        "descricao": "Série de cartazes que redesenha as letras das fachadas do bairro e testa suas formas em uma composição de duas tintas.",
+        "descricao": "Estudo tipográfico inspirado em letreiros populares: hastes irregulares, letras apertadas e espaço negativo. A composição testa o que acontece quando a linguagem de fachada vira cartaz de rua.",
         "publico": 1,
         "criado_em": "2026-11-27 09:34:50"
       }
@@ -9284,13 +9284,13 @@
         "projeto_id": "demo-cx-luz-de-concreto",
         "modalidade": "visual",
         "profissoes_json": "[\"fotografo\"]",
-        "objetivo": "Ensaio fotográfico fictício sobre os bastidores de uma roda de rima: retratos, gestos e o contraste entre a luz da praça e o concreto do bairro.",
+        "objetivo": "Contar a história de uma roda de rima sem depender de retratos posados.",
         "inicio": "",
         "fim": "",
         "papel": "Concepção e direção fotográfica",
         "equipe": "",
-        "entregas": "Série editorial de oito retratos e fotografias de bastidores.",
-        "resultados": "",
+        "entregas": "Duas imagens: plano aberto da roda e detalhe da passagem do microfone.",
+        "resultados": "A sequência aproxima o olhar: da praça inteira ao gesto que mantém a roda viva.",
         "texto": "",
         "retirado": 0,
         "atualizado_em": "2026-11-26 19:28:34"
@@ -9299,13 +9299,13 @@
         "projeto_id": "demo-cx-muros-em-dialogo",
         "modalidade": "visual",
         "profissoes_json": "[\"grafiteiro\"]",
-        "objetivo": "Projeto fictício de grafite que transforma histórias do bairro em um mural de letras e figuras, do primeiro estudo de cor à composição final.",
+        "objetivo": "Criar uma composição que dialogue com a textura do concreto em vez de escondê-la.",
         "inicio": "",
         "fim": "",
         "papel": "Criação e direção de arte",
         "equipe": "",
-        "entregas": "Estudo de cores, desenho preparatório e registro do mural.",
-        "resultados": "",
+        "entregas": "Vista geral do mural e detalhe da aplicação de tinta.",
+        "resultados": "A galeria aproxima o público do processo: da leitura na rua à marca do spray no concreto.",
         "texto": "",
         "retirado": 0,
         "atualizado_em": "2026-11-26 19:28:34"
@@ -9314,13 +9314,13 @@
         "projeto_id": "demo-cx-radio-de-escadaria",
         "modalidade": "texto",
         "profissoes_json": "[\"Jornalista cultural\"]",
-        "objetivo": "",
+        "objetivo": "Transformar o som cotidiano da feira num percurso de leitura e escuta.",
         "inicio": "",
         "fim": "",
         "papel": "Reportagem e edição",
         "equipe": "",
-        "entregas": "Crônica e mapa ilustrado de escuta",
-        "resultados": "",
+        "entregas": "Crônica curta e mapa ilustrado com três paradas de escuta.",
+        "resultados": "O mapa organiza a narrativa pelo que se ouve em cada ponto, não só pelo que se vê.",
         "texto": "Às sete, a feira começa pelo ouvido. O primeiro pregão atravessa a escadaria antes que as bancas apareçam por inteiro. No meio do caminho, a caixa de som da banca de discos disputa a esquina com as conversas do café. O mapa marca três paradas para ouvir como o bairro muda de ritmo ao longo da manhã.",
         "retirado": 0,
         "atualizado_em": "2026-11-27 09:34:50"
@@ -9329,13 +9329,13 @@
         "projeto_id": "demo-cx-fora-do-quadro",
         "modalidade": "audiovisual",
         "profissoes_json": "[\"Videomaker\"]",
-        "objetivo": "",
+        "objetivo": "Planejar a relação entre corpo, concreto e câmera antes da filmagem.",
         "inicio": "",
         "fim": "",
         "papel": "Direção de fotografia e montagem",
         "equipe": "",
-        "entregas": "Storyboard e proposta de montagem",
-        "resultados": "",
+        "entregas": "Storyboard em três quadros e proposta de montagem por gestos.",
+        "resultados": "O material mostra a decisão de montagem: estabelecer o espaço, aproximar do giro e abrir espaço para a saída.",
         "texto": "",
         "retirado": 0,
         "atualizado_em": "2026-11-27 09:34:50"
@@ -9344,13 +9344,13 @@
         "projeto_id": "demo-cx-tipo-de-esquina",
         "modalidade": "visual",
         "profissoes_json": "[\"Designer gráfico\"]",
-        "objetivo": "",
+        "objetivo": "Levar o ritmo visual dos letreiros para uma peça de duas tintas sem perder a leitura.",
         "inicio": "",
         "fim": "",
         "papel": "Direção de arte e desenho tipográfico",
         "equipe": "",
-        "entregas": "Cartaz e estudo de composição tipográfica",
-        "resultados": "",
+        "entregas": "Cartaz, paleta de duas tintas e estudo de composição tipográfica.",
+        "resultados": "O contraste entre letras densas e áreas vazias mantém o título legível sem apagar a irregularidade do desenho.",
         "texto": "",
         "retirado": 0,
         "atualizado_em": "2026-11-27 09:34:50"
@@ -9358,54 +9358,118 @@
     ],
     "midias_trabalho": [
       {
-        "id": "demo-cx-radio-de-escadaria-arte",
+        "id": "demo-cx-radio-de-escadaria-foto-editorial",
         "autor_id": "demo-cx-estudio-quarteirao",
-        "nome": "Crônica e mapa ilustrado de escuta",
-        "mime": "image/svg+xml",
-        "bytes": 1233,
+        "nome": "O som da feira sobe a escadaria: caixa de som, barracas e vozes na primeira hora da manhã.",
+        "mime": "image/jpeg",
+        "bytes": 229661,
         "publico": 1,
         "criada_em": "2026-11-27 09:34:50"
       },
       {
-        "id": "demo-cx-fora-do-quadro-arte",
+        "id": "demo-cx-fora-do-quadro-foto-editorial",
         "autor_id": "demo-cx-estudio-quarteirao",
-        "nome": "Storyboard e proposta de montagem",
-        "mime": "image/svg+xml",
-        "bytes": 1418,
+        "nome": "Giro na passarela: o plano aberto mostra como o corpo ocupa o concreto.",
+        "mime": "image/jpeg",
+        "bytes": 160877,
         "publico": 1,
         "criada_em": "2026-11-27 09:34:50"
       },
       {
-        "id": "demo-cx-tipo-de-esquina-arte",
+        "id": "demo-cx-tipo-de-esquina-foto-editorial",
         "autor_id": "demo-cx-estudio-quarteirao",
-        "nome": "Cartaz e estudo de composição tipográfica",
-        "mime": "image/svg+xml",
-        "bytes": 1071,
+        "nome": "Letras pintadas sobre as fachadas: os letreiros de rua que inspiraram o estudo.",
+        "mime": "image/jpeg",
+        "bytes": 185227,
         "publico": 1,
         "criada_em": "2026-11-27 09:34:50"
+      },
+      {
+        "id": "demo-cx-luz-de-concreto-foto-roda",
+        "autor_id": "cena-perfil-yanbello",
+        "nome": "A praça vira palco: a roda vista de fora.",
+        "mime": "image/jpeg",
+        "bytes": 120519,
+        "publico": 1,
+        "criada_em": "2026-11-26 19:28:34"
+      },
+      {
+        "id": "demo-cx-luz-de-concreto-foto-microfone",
+        "autor_id": "cena-perfil-yanbello",
+        "nome": "Entre versos: o microfone passa de mão.",
+        "mime": "image/jpeg",
+        "bytes": 86675,
+        "publico": 1,
+        "criada_em": "2026-11-26 19:28:34"
+      },
+      {
+        "id": "demo-cx-muros-em-dialogo-foto-parede",
+        "autor_id": "cena-perfil-speto",
+        "nome": "Vista do mural: a composição vista da calçada.",
+        "mime": "image/jpeg",
+        "bytes": 168552,
+        "publico": 1,
+        "criada_em": "2026-11-26 19:28:34"
+      },
+      {
+        "id": "demo-cx-muros-em-dialogo-foto-detalhe",
+        "autor_id": "cena-perfil-speto",
+        "nome": "Camadas de tinta sobre o concreto: detalhe do acabamento.",
+        "mime": "image/jpeg",
+        "bytes": 169914,
+        "publico": 1,
+        "criada_em": "2026-11-26 19:28:34"
       }
     ],
     "itens_projeto": [
       {
         "projeto_id": "demo-cx-radio-de-escadaria",
         "tipo": "midia",
-        "origem_id": "demo-cx-radio-de-escadaria-arte",
-        "legenda": "Crônica e mapa ilustrado de escuta",
+        "origem_id": "demo-cx-radio-de-escadaria-foto-editorial",
+        "legenda": "O som da feira sobe a escadaria: caixa de som, barracas e vozes na primeira hora da manhã. Imagem ilustrativa.",
         "ordem": 0
       },
       {
         "projeto_id": "demo-cx-fora-do-quadro",
         "tipo": "midia",
-        "origem_id": "demo-cx-fora-do-quadro-arte",
-        "legenda": "Storyboard e proposta de montagem",
+        "origem_id": "demo-cx-fora-do-quadro-foto-editorial",
+        "legenda": "Giro na passarela: o plano aberto mostra como o corpo ocupa o concreto. Imagem ilustrativa.",
         "ordem": 0
       },
       {
         "projeto_id": "demo-cx-tipo-de-esquina",
         "tipo": "midia",
-        "origem_id": "demo-cx-tipo-de-esquina-arte",
-        "legenda": "Cartaz e estudo de composição tipográfica",
+        "origem_id": "demo-cx-tipo-de-esquina-foto-editorial",
+        "legenda": "Letras pintadas sobre as fachadas: os letreiros de rua que inspiraram o estudo. Imagem ilustrativa.",
         "ordem": 0
+      },
+      {
+        "projeto_id": "demo-cx-luz-de-concreto",
+        "tipo": "midia",
+        "origem_id": "demo-cx-luz-de-concreto-foto-roda",
+        "legenda": "A praça vira palco: a roda vista de fora. Imagem ilustrativa.",
+        "ordem": 0
+      },
+      {
+        "projeto_id": "demo-cx-luz-de-concreto",
+        "tipo": "midia",
+        "origem_id": "demo-cx-luz-de-concreto-foto-microfone",
+        "legenda": "Entre versos: o microfone passa de mão. Imagem ilustrativa.",
+        "ordem": 1
+      },
+      {
+        "projeto_id": "demo-cx-muros-em-dialogo",
+        "tipo": "midia",
+        "origem_id": "demo-cx-muros-em-dialogo-foto-parede",
+        "legenda": "Vista do mural: a composição vista da calçada. Imagem ilustrativa.",
+        "ordem": 0
+      },
+      {
+        "projeto_id": "demo-cx-muros-em-dialogo",
+        "tipo": "midia",
+        "origem_id": "demo-cx-muros-em-dialogo-foto-detalhe",
+        "legenda": "Camadas de tinta sobre o concreto: detalhe do acabamento. Imagem ilustrativa.",
+        "ordem": 1
       }
     ],
     "oportunidades_profissionais": [
@@ -11907,24 +11971,52 @@
     },
     {
       "grupo": "projeto",
-      "id": "demo-cx-radio-de-escadaria-arte",
-      "origem": "public/img/cena/producoes/demo-cx-radio-de-escadaria.svg",
-      "bytes": 1233,
-      "sha256": "ff8e6d6d5e563728078ade6894e7799f1dc3673afc63426b799135e86f8345f2"
+      "id": "demo-cx-radio-de-escadaria-foto-editorial",
+      "origem": "public/img/cena/producoes/demo-cx-radio-de-escadaria.jpg",
+      "bytes": 229661,
+      "sha256": "516581f93dcfff79a08c927af1169215774bff09c931ff369d017162c15c0af7"
     },
     {
       "grupo": "projeto",
-      "id": "demo-cx-fora-do-quadro-arte",
-      "origem": "public/img/cena/producoes/demo-cx-fora-do-quadro.svg",
-      "bytes": 1418,
-      "sha256": "a75c7bc5c4d27c30ad09413996583e0c470b0275788b7d6778cb006d0c56b78e"
+      "id": "demo-cx-fora-do-quadro-foto-editorial",
+      "origem": "public/img/cena/producoes/demo-cx-fora-do-quadro.jpg",
+      "bytes": 160877,
+      "sha256": "0ef172f2958d5e443ef484983289a3ad389b2d8f4437e970a8dffa3017cd2b3b"
     },
     {
       "grupo": "projeto",
-      "id": "demo-cx-tipo-de-esquina-arte",
-      "origem": "public/img/cena/producoes/demo-cx-tipo-de-esquina.svg",
-      "bytes": 1071,
-      "sha256": "bfe961b220c8a3f7e9ea5f644900109b896a5cb85d4c36ba1fd2e364c606a8a6"
+      "id": "demo-cx-tipo-de-esquina-foto-editorial",
+      "origem": "public/img/cena/producoes/demo-cx-tipo-de-esquina.jpg",
+      "bytes": 185227,
+      "sha256": "7e677706b3f8d77b550ac56baeef75473ba59e4f3faaea7a02b1074b0a186867"
+    },
+    {
+      "grupo": "projeto",
+      "id": "demo-cx-luz-de-concreto-foto-roda",
+      "origem": "public/img/cena/producoes/luz-de-concreto-roda.jpg",
+      "bytes": 120519,
+      "sha256": "d3c2fc4199bd24f5122fcc04854a635c634395acfe9a072700ea7ab7e9930791"
+    },
+    {
+      "grupo": "projeto",
+      "id": "demo-cx-luz-de-concreto-foto-microfone",
+      "origem": "public/img/cena/producoes/luz-de-concreto-microfone.jpg",
+      "bytes": 86675,
+      "sha256": "d8ba7212e392175848d8e54b5657719915c558ac81fa03f8b93692f958e30b54"
+    },
+    {
+      "grupo": "projeto",
+      "id": "demo-cx-muros-em-dialogo-foto-parede",
+      "origem": "public/img/cena/producoes/muros-em-dialogo-parede.jpg",
+      "bytes": 168552,
+      "sha256": "aa395dbddef3cc62077cd4b5a32902522b6b92a30a11ec0588e4d186cb83721f"
+    },
+    {
+      "grupo": "projeto",
+      "id": "demo-cx-muros-em-dialogo-foto-detalhe",
+      "origem": "public/img/cena/producoes/muros-em-dialogo-detalhe.jpg",
+      "bytes": 169914,
+      "sha256": "2e49133dac804539035f62e5979b2988fa92b548cf2296b3672b233a0b9431fc"
     }
   ]
 }

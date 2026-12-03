@@ -21,7 +21,7 @@
       </div>
     <% } else if (o.colecao) { %><p class="ob-record-caption">As faixas deste projeto ainda não foram informadas.</p><% } %>
     <% if (o.tipo !== 'Letra' && (!o.colecao || previaObra)) { %>
-      <div class="ob-preview" data-ob-preview<% if (previaObra) { %> data-ob-src="<%= previaObra %>"<% } %>>
+      <div class="ob-preview cy-audio cy-audio-compact" data-ob-preview<% if (previaObra) { %> data-ob-src="<%= previaObra %>"<% } %>>
         <button class="ob-play" type="button" data-ob-play aria-pressed="false" aria-label="<%= previaObra ? 'Ouvir prévia de ' + o.titulo : 'Prévia de ' + o.titulo + ' ainda não disponível' %>"<%= previaObra ? '' : ' disabled' %>><span class="ob-play-icon"><%- include('icone-beat', { tipo: 'play' }) %></span><span class="ob-pause-icon"><%- include('icone-beat', { tipo: 'pause' }) %></span></button>
         <div class="ob-preview-copy"><span data-ob-preview-label><%= previaObra ? 'Ouvir prévia' : 'Prévia indisponível' %></span><span class="ob-preview-line" aria-hidden="true"><i data-ob-progress></i></span></div>
         <% if (!o.colecao && o.duracao) { %><span class="ob-duration" aria-label="Duração: <%= o.duracao %>"><%- icones.clock %><%= o.duracao %></span><% } %>
@@ -47,7 +47,7 @@
           <span class="ob-album-track-action" aria-hidden="true">▷</span>
         </button>
       </li><% }) %></ol>
-      <div class="ob-album-player">
+      <div class="ob-album-player cy-audio cy-audio-album">
         <audio preload="none" data-ob-album-audio></audio>
         <div class="ob-album-player-actions">
           <div class="ob-album-now"><span class="ob-track-label">Player local</span><strong data-ob-now-title>Escolha uma faixa</strong></div>

@@ -1,7 +1,10 @@
 import { resolverPerfilPublico } from "../models/identidadeUsuario.js";
 import type { Request, Response, NextFunction } from "express";
 import * as m from "../models/colaboracoes.js";
-import { conta, um, todos } from "../models/oportunidades.js";
+import { conta, semBloqueio, um, todos } from "../models/oportunidades.js";
+import { buscarPerfisPublicosCypher, conexaoInternaCypher } from "../models/bancoDados.js";
+import { fotoPerfilVisivel } from "../models/midiasPublicacoes.js";
+import { situacaoContaModeracao } from "../models/politicasModeracao.js";
 import { ErroOportunidade } from "../validators/validarOportunidade.js";
 import { trabalhosDaConta } from "../models/espacoTrabalho.js";
 const uid = (res: Response) => res.locals.usuario.id as string;
@@ -70,6 +73,42 @@ export const novo: Acao = (req, res) => {
         : "",
     referencias: trabalhosDaConta(res.locals.usuario).filter(i => i.proprio),
   });
+};
+export const sugerirDestinatarios: Acao = (req, res) => {
+  const ator = uid(res);
+  const u = conta(ator);
+  if (u.tipo_conta !== "profissional" ||
+      situacaoContaModeracao(conexaoInternaCypher(), ator).contatoRestrito)
+    return res.status(403).json({ itens: [] });
+  const q = typeof req.query.q === "string"
+    ? req.query.q.trim().replace(/^@/, "").slice(0, 25).trim()
+    : "";
+  if (q.length < 2) return res.json({ itens: [] });
+  const normalizar = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/^@/, "");
+  const termo = normalizar(q);
+  const ordem = (p: { handle: string; name: string }) => {
+    const h = normalizar(p.handle);
+    const n = normalizar(p.name);
+    return h === termo ? 0 : h.startsWith(termo) ? 1 : n.startsWith(termo) ? 2 : 3;
+  };
+  const candidatos = buscarPerfisPublicosCypher({ q, categoria: "", genero: "", localizacao: "" }, ator)
+    .pessoas.sort((a, b) => ordem(a) - ordem(b) || a.name.localeCompare(b.name, "pt-BR"));
+  const itens = [];
+  for (const p of candidatos) {
+    if (p.userId === ator || !/^@[a-z0-9_.]{3,24}$/i.test(p.handle)) continue;
+    try {
+      if (conta(p.userId).tipo_conta !== "profissional") continue;
+      semBloqueio(ator, p.userId);
+      if (situacaoContaModeracao(conexaoInternaCypher(), p.userId).contatoRestrito) continue;
+    } catch (erro) {
+      if (erro instanceof ErroOportunidade) continue;
+      throw erro;
+    }
+    itens.push({ nome: p.name, arroba: p.handle, atuacao: p.role, iniciais: p.initials,
+      avatar: fotoPerfilVisivel(ator, p.userId, p.handle) });
+    if (itens.length === 7) break;
+  }
+  return res.json({ itens });
 };
 export const criar: Acao = (req, res) =>
   res.redirect(303, "/colaboracoes/" + m.criarColaboracao(uid(res), req.body));

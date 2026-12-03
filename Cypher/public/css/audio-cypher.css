@@ -1,0 +1,122 @@
+/* CYPHER / áudio. Um vocabulário visual para prévia, faixa e anexo. */
+.cy-audio {
+  --au-paper: var(--dc-surface, #f4f2eb);
+  --au-ink: var(--dc-ink, #21251a);
+  --au-muted: var(--dc-muted, #555b45);
+  --au-edge: var(--dc-line, #758062);
+  --au-fill: var(--dc-olive, #70894c);
+  --au-control: var(--dc-button, #d8c76c);
+  --au-control-ink: var(--dc-button-ink, #171b0f);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--au-edge);
+  border-inline-start: 3px solid var(--au-fill);
+  border-radius: 3px 11px 3px 8px;
+  background: linear-gradient(111deg, color-mix(in srgb, var(--au-fill) 13%, var(--au-paper)), var(--au-paper) 60%);
+  color: var(--au-ink);
+}
+html.dark .cy-audio { --au-paper: var(--dc-surface, #181c15); --au-ink: var(--dc-ink, #f1f2e9); --au-muted: var(--dc-muted, #c4caba); --au-edge: var(--dc-line, #52644a); }
+audio[data-cy-audio-enhanced], .cy-audio[hidden], .cy-audio [hidden] { display: none !important; }
+.cy-audio.cy-audio-full {
+  display: grid;
+  grid-template-columns: auto minmax(4ch, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  width: 100%;
+  container-type: inline-size;
+}
+.cy-audio .cy-audio-main { min-width: 0; }
+.cy-audio-meta { display: flex; flex-wrap: wrap; gap: 3px 8px; justify-content: space-between; align-items: center; }
+.cy-audio-meta [data-au-clock] { color: var(--au-muted); font: 600 11px/1.3 "Space Grotesk", sans-serif; font-variant-numeric: tabular-nums; }
+.cy-audio-sign { display: inline-flex; align-items: center; gap: 4px; font: italic 800 13px/1 "Space Grotesk", sans-serif; letter-spacing: -.08em; }
+.cy-audio-sign > span {
+  height: 10px;
+  width: 16px;
+  opacity: .7;
+  background: repeating-linear-gradient(90deg, var(--au-fill) 0 2px, transparent 2px 4px);
+  clip-path: polygon(0 35%, 12% 35%, 12% 20%, 32% 20%, 32% 0, 50% 0, 50% 31%, 68% 31%, 68% 16%, 84% 16%, 84% 37%, 100% 37%, 100% 65%, 84% 65%, 84% 84%, 68% 84%, 68% 69%, 50% 69%, 50% 100%, 32% 100%, 32% 80%, 12% 80%, 12% 65%, 0 65%);
+}
+.cy-audio :is(button.cy-audio-trigger, button.cy-audio-icon, button.beats-play, button.ob-play, .ob-album-transport button) {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--au-edge);
+  border-radius: 3px 9px 3px 6px;
+  background: var(--au-paper);
+  color: var(--au-ink);
+  cursor: pointer;
+  transform: none;
+}
+.cy-audio :is(button.cy-audio-trigger, button.beats-play, button.ob-play, .ob-album-transport button.ob-album-toggle) {
+  background: var(--au-control);
+  color: var(--au-control-ink);
+  border-color: var(--au-fill);
+}
+.cy-audio :is(button.cy-audio-trigger, button.cy-audio-icon) svg { width: 21px; height: 21px; }
+.cy-audio :is(button, select, input):focus-visible { outline: 2px solid var(--dc-accent, #799145); outline-offset: 2px; }
+.cy-audio button:disabled { color: var(--au-muted); background: var(--au-paper); opacity: .68; cursor: default; }
+.cy-audio-extra { display: inline-flex; min-width: 0; gap: 5px; align-items: center; }
+.cy-audio .cy-audio-extra select {
+  margin: 0;
+  width: auto;
+  min-width: 0;
+  padding: 0 4px;
+  height: 34px;
+  appearance: auto;
+  border: 1px solid var(--au-edge);
+  border-radius: 3px 6px;
+  background: var(--au-paper);
+  color: var(--au-ink);
+  font: 700 11px "Space Grotesk", sans-serif;
+}
+.cy-audio input[type="range"] { --cy-range-altura: 24px; min-width: 0; margin: 0; width: 100%; accent-color: var(--au-fill); }
+.cy-audio .cy-audio-extra [data-au-volume] { width: clamp(22px, 6vw, 62px); }
+.cy-audio .cy-audio-error { grid-column: 1 / -1; margin: 0; color: var(--au-ink); font-size: 12px; }
+.cy-audio.cy-audio-compact { align-items: center; gap: 8px; padding: 7px 9px; }
+.cy-audio .beats-wave { display: none; }
+.cy-audio .beats-preview-track { display: flex; flex-direction: column; gap: 5px; }
+.cy-audio .beats-preview-caption { order: -1; margin: 0; font-size: 11px; }
+.cy-audio .beats-preview-track:has(.beats-progress[hidden])::after { content: ""; height: 4px; background: var(--au-edge); border-radius: 2px; opacity: .6; }
+.cy-audio .beats-progress { height: 4px; margin: 0; border-radius: 2px; appearance: none; overflow: hidden; }
+.cy-audio .beats-progress::-webkit-progress-bar { background-color: var(--au-edge); }
+.cy-audio .beats-progress::-webkit-progress-value { background-color: var(--au-fill); }
+.cy-audio .beats-progress::-moz-progress-bar { background-color: var(--au-fill); }
+.cy-audio .ob-preview-line { height: 4px; border-radius: 2px; background: var(--au-edge); }
+.cy-audio .ob-preview-line i { background: var(--au-fill); }
+.cy-audio .ob-preview-copy { gap: 5px; font-size: 11px; }
+.cy-audio.cy-audio-album { padding: 12px; }
+.cy-audio.cy-audio-album .ob-album-toggle .ob-pause-icon { display: none !important; }
+.cy-audio.cy-audio-album .ob-album-toggle[data-tocando="true"] .ob-pause-icon { display: inline-flex !important; }
+.pt-editorial-grid figure > .cy-audio { width: calc(100% - 24px); margin: 12px; }
+.cy-audio-tocando, .cy-audio:is(.is-playing, :has([data-ob-play][aria-pressed="true"])) { border-color: var(--au-fill); }
+@container (max-width: 300px) {
+  .cy-audio-extra { grid-column: 1 / -1; justify-content: flex-end; }
+  .cy-audio-main { grid-column: 2 / -1; }
+}
+@media (max-width: 640px) {
+  .cy-audio .cy-audio-trigger, .cy-audio .cy-audio-icon { min-width: 44px; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .cy-audio .ob-preview-line i { transition: none; } }
+
+.cy-audio.cy-audio-album .ob-album-toggle[data-tocando="true"] .ob-play-icon { display: none !important; }
+
+
+.cy-audio.cy-audio-chat {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 8px;
+  padding: 0;
+  min-inline-size: min(214px, 100%);
+  border: 0;
+  background: transparent;
+}
+.cy-audio-chat .cy-audio-main { grid-column: 2; }
+.cy-audio-chat .cy-audio-meta { justify-content: flex-end; }
+.cy-audio-chat input[type="range"] { --cy-range-altura: 20px; }

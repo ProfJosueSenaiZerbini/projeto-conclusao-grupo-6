@@ -231,6 +231,7 @@ export function fichaBeat(ator: string, id: string) {
     ...b,
     ofertas: ofertas(id),
     proprio: b.produtor_id === ator,
+    checkoutCatalogo: comercial?.licenciamentoLocal === 1,
     vendidoExclusivo: Boolean(comercial?.vendidoPara),
     compradorExclusivo: comercial?.comprador || "",
   };

@@ -68,10 +68,39 @@ try {
     return { html, local: r.headers.get("location") };
   };
 
+  const perfilParceira = () => pedir("/artistas/parceira", "autora", 200);
+  const zero = (await perfilParceira()).html;
+  assert.match(zero, /data-pf-followers="parceira"[\s\S]*?data-pf-followers-total>0</);
+  const postarSeguir = async ativo => {
+    const r = await fetch("http://127.0.0.1:" + porta + "/interacoes/perfil/parceira/seguir", {
+      method: "POST",
+      headers: { cookie: "cypher_csrf=" + csrf + "; cypher_session=" + sessoes.autora,
+        "x-csrf-token": csrf, "content-type": "application/json" },
+      body: JSON.stringify({ ativo })
+    });
+    assert.equal(r.status, 200);
+    return r.json();
+  };
+  assert.equal((await postarSeguir("sim")).seguidores, 1);
+  const seguido = (await perfilParceira()).html;
+  assert.match(seguido, /data-pf-followers="parceira"[\s\S]*?data-pf-followers-total>1<[\s\S]*?data-pf-followers-label>seguidor</);
+  assert.match(seguido, /class="pf-actions-primary"[\s\S]*?\/interacoes\/perfil\/parceira\/seguir/);
+  const capa = seguido.split('class="pf-cover-like"')[1].split('class="pf-signature"')[0];
+  assert.match(capa, /\/interacoes\/perfil\/parceira\/curtir[\s\S]*?aria-pressed="false"[\s\S]*?data-ci-count aria-hidden="true">0</);
+  assert.equal((seguido.match(/\/interacoes\/perfil\/parceira\/curtir/g) || []).length, 1);
+  assert.match(seguido, /class="pf-menu-list"[\s\S]*?Denunciar este perfil/);
+  await pedir("/interacoes/perfil/parceira/curtir", "autora", 303, { ativo: "sim" });
+  const capaCurtida = (await perfilParceira()).html.split('class="pf-cover-like"')[1].split('class="pf-signature"')[0];
+  assert.match(capaCurtida, /aria-pressed="true"[\s\S]*?data-ci-count aria-hidden="true">1</);
+  assert.equal((await postarSeguir("sim")).seguidores, 1);
+  assert.equal((await postarSeguir("nao")).seguidores, 0);
   await pedir("/interacoes/perfil/parceira/seguir", "autora", 303, { ativo: "sim" });
   await pedir("/interacoes/perfil/autora/seguir", "parceira", 303, { ativo: "sim" });
   const destaque = (await pedir("/descoberta", "autora", 200)).html;
-  assert.match(destaque.split("Profissionais para colaborar").at(-1).split("Eventos em destaque")[0], /\/artistas\/parceira/);
+  assert.equal((destaque.match(/id="dc-perfis-titulo"/g) || []).length, 1);
+  assert.match(destaque, /aria-controls="dc-perfis-painel-colaborar" aria-selected="true"/);
+  assert.match(destaque, /aria-controls="dc-perfis-painel-descobrir" aria-selected="false"/);
+  assert.match(destaque.split('id="dc-perfis-painel-colaborar"')[1].split('id="dc-perfis-painel-descobrir"')[0], /\/artistas\/parceira/);
   assert.match((await pedir("/artistas/parceira", "autora", 200)).html, /action="\/mensagens\/iniciar"/);
   const primeira = await pedir("/mensagens/iniciar", "autora", 303, { alvo_id: "parceira" });
   const rota = primeira.local;
@@ -143,6 +172,36 @@ try {
   assert.ok(creditosFicha("terceiro", "evento", "evento").equipe[0].selo);
   assert.ok(creditosFicha("terceiro", "beat", "beat").equipe[0].selo);
   assert.deepEqual(creditosFicha("terceiro", "obra", "obra").equipe.map(c => c.funcao), ["Vocal"]);
+  // Um perfil de catálogo autenticado pode ter nome de usuário diferente de seu slug editorial.
+  const contaFoto = "terceiro";
+  const avatarCatalogo = "/img/Rappers/LEZIN.jpg";
+  const bancoFoto = b.conexaoInternaCypher();
+  const { fotoPerfilVisivel, salvarMidiaPublicacao, retirarMidiaPublicacao } =
+    await import("../dist/src/app/models/midiasPublicacoes.js");
+  const workspace = async esperado => {
+    const { html } = await pedir("/espaco-de-trabalho", contaFoto, 200);
+    const imagens = [...html.matchAll(/class="avatar-photo" src="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(imagens, esperado ? [esperado, esperado, esperado] : []);
+  };
+  await workspace("");
+  bancoFoto.prepare("INSERT INTO catalogo_cena(tipo,id,chave,ficcional,dados_json,atualizado_em) VALUES('perfil',?,'perfil:teste-retrato',1,?,1)")
+    .run(contaFoto, JSON.stringify({ slug: "lezin" }));
+  await workspace(avatarCatalogo);
+  assert.equal(fotoPerfilVisivel("autora", contaFoto), avatarCatalogo);
+
+  const png = Buffer.from(marca.imagem.split(",")[1], "base64");
+  const idAvatar = salvarMidiaPublicacao(contaFoto, "perfil", contaFoto, "imagem", "perfil.png", png);
+  salvarMidiaPublicacao(contaFoto, "perfil", contaFoto, "capa", "capa.png", png);
+  const urlAvatar = "/midias-de-publicacao/" + idAvatar;
+  await workspace(urlAvatar);
+  await pedir(urlAvatar, "autora", 200);
+  bancoFoto.prepare("UPDATE perfis SET perfil_publico=0 WHERE usuario_id=?").run(contaFoto);
+  await workspace(urlAvatar);
+  await pedir(urlAvatar, "autora", 404);
+  assert.equal(fotoPerfilVisivel("autora", contaFoto), "");
+  retirarMidiaPublicacao(contaFoto, idAvatar);
+  await workspace("");
+  await pedir(urlAvatar, contaFoto, 404);
   console.log(`Fluxos sociais aprovados. ${verificacoes} respostas HTTP verificadas.`);
 } finally {
   if (servidor?.exitCode === null) {

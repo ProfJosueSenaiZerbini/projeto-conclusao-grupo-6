@@ -1,12 +1,17 @@
 <% if (m.anexo) { const anexo = m.anexo; const urlAnexo = (administrativo ? '/admin/oportunidades/mensagens' : '/mensagens') + '/anexos/' + encodeURIComponent(anexo.id); %>
-  <div class="msg-attachment" data-type="<%= anexo.mime.startsWith('image/') ? 'imagem' : anexo.mime.startsWith('video/') ? 'vídeo' : anexo.mime.startsWith('audio/') ? 'áudio' : 'documento' %>">
+  <div class="msg-attachment">
     <% if (anexo.mime.startsWith('image/')) { %>
       <a href="<%= urlAnexo %>" target="_blank" rel="noopener" aria-label="Abrir imagem <%= anexo.nome %>"><img src="<%= urlAnexo %>" alt="<%= anexo.nome %>" loading="lazy"></a>
     <% } else if (anexo.mime.startsWith('video/')) { %>
-      <video controls preload="metadata" src="<%= urlAnexo %>" aria-label="<%= anexo.nome %>"></video>
+      <video controls controlslist="nodownload noplaybackrate" disablepictureinpicture playsinline preload="metadata" src="<%= urlAnexo %>" aria-label="<%= anexo.nome %>"></video>
     <% } else if (anexo.mime.startsWith('audio/')) { %>
-      <audio controls preload="metadata" src="<%= urlAnexo %>" aria-label="<%= anexo.nome %>"></audio>
+      <audio controls controlslist="nodownload noplaybackrate" data-cy-audio-chat preload="metadata" src="<%= urlAnexo %>" aria-label="Áudio: <%= anexo.nome %>"></audio>
+    <% } else { %>
+      <a class="msg-attachment-download" href="<%= urlAnexo %>" download="<%= anexo.nome %>" aria-label="Baixar <%= anexo.nome %>" title="<%= anexo.nome %>">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>
+        <span><%= anexo.nome %></span>
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 17v3h14v-3"/></svg>
+      </a>
     <% } %>
-    <% if (!anexo.mime.startsWith('image/') && !anexo.mime.startsWith('video/')) { %><a class="msg-attachment-download" href="<%= urlAnexo %>" download="<%= anexo.nome %>"><span class="msg-attachment-icon" aria-hidden="true"><%= anexo.mime.startsWith('audio/') ? '♫' : anexo.nome.split('.').pop().toUpperCase() %></span><span class="msg-attachment-meta"><strong><%= anexo.nome %></strong><small><%= anexo.mime.startsWith('audio/') ? 'Arquivo de áudio' : 'Toque para baixar' %></small></span><span class="msg-attachment-download-icon" aria-hidden="true">↓</span></a><% } else { %><a class="msg-attachment-download msg-attachment-caption" href="<%= urlAnexo %>" download="<%= anexo.nome %>"><%= anexo.nome %> · Baixar</a><% } %>
   </div>
 <% } %>

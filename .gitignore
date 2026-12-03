@@ -1,2 +1,9 @@
-# Cópias SQLite de trabalho não são artefatos de entrega.
+# Bancos, cópias e arquivos auxiliares não são artefatos de entrega.
+/Cypher/data/
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.sqlite.*
+*.sqlite3.*
 /Docs/05 - Modelagem e Banco de Dados/*.sqlite*

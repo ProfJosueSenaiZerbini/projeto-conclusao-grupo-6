@@ -360,19 +360,29 @@ try {
     ok(() => assert.equal(pagina.status, 200));
     const html = await pagina.text();
     ok(() => assert.ok(html.includes(producao.titulo)));
-    const arte = await req("/midias-de-trabalho/" + producao.id + "-arte");
+    const fotoUrl = "/midias-de-trabalho/" + producao.id + "-foto-editorial";
+    ok(() => assert.ok(html.includes(fotoUrl)));
+    const arte = await req(fotoUrl);
     ok(() => assert.equal(arte.status, 200));
-    ok(() => assert.match(arte.headers.get("content-type"), /^image\/svg\+xml/));
+    ok(() => assert.match(arte.headers.get("content-type"), /^image\/jpeg/));
   }
   const outro = beat
     .fichaBeat("visitante", "demo-beat-desde-ontem")
     .ofertas.find(o => o.modalidade === "premium");
-  const novoPedido = beat.criarPedidoBeat(
-    "visitante",
-    "demo-beat-desde-ontem",
-    outro.id,
-    { versao: outro.versao_id, aceite: "sim", chave_envio: randomUUID() }
-  );
+  const inicioAquisicao = await req("/banco-de-beats/demo-beat-desde-ontem/ofertas/" + outro.id + "/adquirir", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-csrf-token": csrf },
+    body: JSON.stringify({ versao: outro.versao_id, aceite: "sim", chave_envio: randomUUID() }),
+  });
+  const urlRevisao = inicioAquisicao.headers.get("location") || "";
+  ok(() => assert.equal(inicioAquisicao.status, 303));
+  ok(() => assert.match(urlRevisao, /^\/compras\/[\w-]+\/finalizar$/));
+  const novoPedido = urlRevisao.split("/")[2];
+  const comprasPendentes = await req("/compras");
+  ok(() => assert.equal(comprasPendentes.status, 200));
+  const htmlComprasPendentes = await comprasPendentes.text();
+  ok(() => assert.match(htmlComprasPendentes, /class="bl-purchase-card" data-estado="criando"/));
+  ok(() => assert.match(htmlComprasPendentes, /Ver detalhes do pedido/));
   const pages = [
     ["descoberta", "/"],
     ["lancamentos", "/descoberta?tipo=musica&q=profetiza"],
@@ -601,6 +611,20 @@ try {
     body: '{"confirmacao":"sim"}',
   });
   ok(() => assert.equal(confirmada.status, 303));
+  ok(() => assert.equal(confirmada.headers.get("location"), "/compras/" + novoPedido + "?confirmada=sim"));
+  const concluida = await req(confirmada.headers.get("location"));
+  const htmlConcluida = await concluida.text();
+  ok(() => assert.equal(concluida.status, 200));
+  ok(() => assert.match(htmlConcluida, /Licença confirmada/));
+  ok(() => assert.match(htmlConcluida, /Nenhum valor foi cobrado/));
+  ok(() => assert.match(htmlConcluida, /Baixar licença/));
+  const historico = await req("/compras/" + novoPedido);
+  const htmlHistorico = await historico.text();
+  ok(() => assert.doesNotMatch(htmlHistorico, /class="bl-checkout-success"/));
+  const comprasAprovadas = await req("/compras");
+  const htmlComprasAprovadas = await comprasAprovadas.text();
+  ok(() => assert.match(htmlComprasAprovadas, /class="bl-purchase-card" data-estado="aprovado"/));
+  ok(() => assert.match(htmlComprasAprovadas, /Ver licença e arquivos/));
   ok(() =>
     assert.equal(beat.pedidoBeat("visitante", novoPedido).estado, "aprovado")
   );

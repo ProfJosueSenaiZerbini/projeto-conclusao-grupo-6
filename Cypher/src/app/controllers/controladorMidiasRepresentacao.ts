@@ -1,6 +1,7 @@
 import path from "node:path";
 import type { Request, Response, NextFunction } from "express";
 import * as m from "../models/midiasPublicacoes.js";
+import { capaVisualPublicacao } from "../models/capasPublicacoes.js";
 import * as r from "../models/representacoes.js";
 import { ErroInteracao } from "../models/interacoesConteudo.js";
 import { carregarEstudio, gravarEstudio, salvarSeloPerfil } from "../models/seloPerfil.js";
@@ -30,8 +31,16 @@ export const seguro =
   };
 export function preparar(req: Request, res: Response, next: NextFunction) {
   if (res.locals.usuario && res.locals.usuario.tipoConta !== "administrativo") {
+    // A mesma imagem serve o cabeçalho e as duas navegações. Resolva uma vez por página.
+    let avatar: string | undefined;
+    res.locals.avatarUsuario = () => {
+      if (avatar === undefined) avatar = m.fotoPerfilVisivel(ator(res), ator(res));
+      return avatar;
+    };
     res.locals.capaUsuario = (tipo: string, id: string) => {
       try {
+        if (tipo === "perfil") return m.fotoPerfilVisivel(ator(res), id);
+        if (tipo === "obra" || tipo === "beat") return capaVisualPublicacao(ator(res), tipo, id);
         const mid = m.capaPublicacao(ator(res), tipo, id);
         return mid ? "/midias-de-publicacao/" + mid : "";
       } catch {

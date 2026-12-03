@@ -306,6 +306,21 @@ try {
       m.criarSolicitacao("solicitante", denuncia("mensagem", "msg-alheia"))
     )
   );
+  ok(() => assert.throws(() => m.criarSolicitacao("terceiro", denuncia("conversa", "conv-reportada")),
+    erro => erro.status === 403));
+  const conversaCaso = m.criarSolicitacao("criador", denuncia("conversa", "conv-reportada", { motivo: "assedio" }));
+  const relato = db.prepare("SELECT afetado_id,objeto_id,objeto_tipo,snapshot_json FROM suporte_casos WHERE id=?").get(conversaCaso);
+  ok(() => assert.deepEqual([relato.afetado_id, relato.objeto_id, relato.objeto_tipo], ["solicitante", "conv-reportada", "conversa"]));
+  ok(() => assert.deepEqual(JSON.parse(relato.snapshot_json), {
+    tipo: "conversa", id: "conv-reportada", titulo: "Conversa denunciada", autor_id: "solicitante"
+  }));
+  m.assumirSolicitacao("moderador", conversaCaso, { versao: proprio(conversaCaso, "criador").versao });
+  const evidenciaConversa = m.consultarEvidencia("moderador", conversaCaso, { motivo: "Conferência dos dados compartilhados no relato da conversa." });
+  ok(() => assert.equal(evidenciaConversa.referencias, evidenciaPrivada));
+  ok(() => assert.equal(evidenciaConversa.objeto.texto, undefined));
+  ok(() => assert.throws(() => decidir(conversaCaso, "ocultar"), /medida na conta/));
+  decidir(conversaCaso, "advertir");
+  ok(() => assert.deepEqual([medidaAtiva(conversaCaso).alvo_tipo, medidaAtiva(conversaCaso).alvo_id], ["perfil","solicitante"]));
   const mensagemCaso = m.criarSolicitacao(
     "solicitante",
     denuncia("mensagem", "msg-reportada", { motivo: "assedio" })
@@ -586,6 +601,22 @@ try {
       headers: { "content-type": "application/json", "x-csrf-token": csrf },
       body: JSON.stringify(body),
     });
+  db.prepare("INSERT INTO mensagens_anexos(id,mensagem_id,nome,mime,bytes) VALUES('anexo-voz-test','msg-reportada','voz.ogg','audio/ogg',20),('anexo-pdf-test','msg-vizinha','projeto.pdf','application/pdf',20)").run();
+  const conversaHttp = await request("/mensagens/conv-reportada");
+  const conversaHtml = await conversaHttp.text();
+  ok(() => assert.equal(conversaHttp.status, 200, conversaHtml.slice(0, 200)));
+  ok(() => assert.equal((conversaHtml.match(/aria-label="Denunciar esta conversa"/g) || []).length, 1));
+  ok(() => assert.match(conversaHtml, /msg-chat-head[\s\S]*?objeto_tipo=conversa&amp;objeto_id=conv-reportada[\s\S]*?Opções da conversa/));
+  ok(() => assert.doesNotMatch(conversaHtml, /aria-label="Denunciar esta mensagem"/));
+  ok(() => assert.match(conversaHtml, /<audio[^>]*data-cy-audio-chat[^>]*anexo-voz-test/));
+  ok(() => assert.doesNotMatch(conversaHtml, /download="voz.ogg"/));
+  ok(() => assert.match(conversaHtml, /download="projeto.pdf"/));
+  const formularioConversa = await request("/suporte/novo?objeto_tipo=conversa&objeto_id=conv-reportada");
+  const formularioHtml = await formularioConversa.text();
+  ok(() => assert.equal(formularioConversa.status, 200));
+  ok(() => assert.match(formularioHtml, /<h1>Denunciar conversa<\/h1>/));
+  ok(() => assert.match(formularioHtml, /value="conversa" selected/));
+  ok(() => assert.doesNotMatch(formularioHtml, /TRECHO_REPORTADO_PARA_ANALISE/));
   const perfilInteracao = "/interacoes/perfil/criador";
   const pngMidia = Buffer.alloc(32);
   Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]).copy(pngMidia);

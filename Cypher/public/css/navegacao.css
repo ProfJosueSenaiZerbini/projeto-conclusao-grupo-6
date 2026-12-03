@@ -538,3 +538,81 @@
     color: LinkText;
   }
 }
+
+/* Cartao de conta: preserva a capa e a leitura sem alterar a largura do trilho. */
+#navegacao-principal.sidebar-organized .sidebar-bottom > .sidebar-profile-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 64px;
+  margin-bottom: 5px;
+  background-color: var(--dc-surface);
+  border: 1px solid var(--dc-line);
+  border-radius: 4px 12px 4px 9px;
+}
+.sidebar-profile-card :is(.sidebar-avatar, .side-link-label) { z-index: 1; }
+#navegacao-principal.sidebar-organized .sidebar-profile-card .sidebar-avatar {
+  outline-color: var(--sidebar-item-edge);
+  box-shadow: 0 0 0 2px var(--dc-surface);
+}
+.sidebar-profile-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 69%;
+  pointer-events: none;
+  background: repeating-linear-gradient(135deg, transparent 0 9px, var(--dc-line) 10px 11px), var(--sidebar-item-active);
+  mask-image: linear-gradient(to right, transparent, #000 54%);
+}
+.sidebar-profile-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.sidebar-profile-card .side-link-label {
+  color: inherit;
+  padding: 3px 6px;
+  margin-inline-start: -6px;
+  border-radius: 2px 4px;
+  background: color-mix(in srgb, var(--dc-surface) 94%, transparent);
+}
+@media (min-width: 901px) {
+  :root:not(.sidebar-em-transicao) .dc-shell #navegacao-principal.sidebar-organized:not(:hover):not(:has(:focus-visible)):not(:has([data-sidebar-more][aria-expanded="true"])) .sidebar-profile-art {
+    visibility: hidden;
+  }
+}
+@media (forced-colors: active) {
+  .sidebar-profile-art { display: none; }
+}
+
+/* Assinatura CY: grafite vetorial, legível também no trilho recolhido. */
+#navegacao-principal .cy-sidebar-tag {
+  display: block;
+  overflow: visible;
+  flex: 0 0 auto;
+  width: 41px;
+  height: 29px;
+  color: var(--dc-accent);
+  transform: skewX(-4deg);
+  transform-origin: center;
+  transition: transform 230ms ease;
+}
+#navegacao-principal .cy-tag-letter { fill: currentColor; stroke: var(--dc-surface); stroke-width: 1.5; stroke-linejoin: round; }
+#navegacao-principal .cy-tag-swipe { fill: var(--dc-yellow); opacity: .8; }
+#navegacao-principal .cy-tag-glint { fill: none; stroke: var(--dc-surface); stroke-width: 1.2; opacity: .65; }
+#navegacao-principal .sidebar-brand-row { position: relative; justify-content: center; }
+#navegacao-principal .logo-compact {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+}
+#navegacao-principal .sidebar-brand-row .mobile-close { position: absolute; inset-inline-end: 0; }
+@media (min-width: 901px) {
+  #navegacao-principal:is(:hover,:has(:focus-visible),:has([data-sidebar-more][aria-expanded="true"])) .cy-sidebar-tag { transform: skewX(-4deg) scale(1.37); }
+}
+@media (prefers-reduced-motion: reduce) { #navegacao-principal .cy-sidebar-tag { transition: none; } }

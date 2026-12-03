@@ -56,6 +56,13 @@ try {
       ).run(conta.id);
     }).immediate();
   }
+  const lume = db.prepare(
+    "SELECT u.id FROM usuarios u JOIN perfis p ON p.usuario_id=u.id JOIN catalogo_cena c ON c.id=u.id AND c.tipo='perfil' AND c.ficcional=1 WHERE u.id='demo-comunidade-lume' AND p.identificador='@lume.passagem' AND u.email IS NULL AND u.senha_hash IS NULL"
+  ).get();
+  if (lume) {
+    const senha = await gerarHashSenha("CypherDemo!2026");
+    db.prepare("UPDATE usuarios SET email='lume.passagem@example.test', senha_hash=? WHERE id=? AND email IS NULL AND senha_hash IS NULL").run(senha, lume.id);
+  }
   const beatId = "demo-beat-parece-sorte";
   const comprador = contas[0].id;
   const oferta = db
@@ -74,7 +81,7 @@ try {
     confirmarLicencaCatalogo(comprador, pedido);
   }
   console.log(
-    "Contas de aula: @visita.demo e @artista.demo. Consulte o README para entrar."
+    "Contas de aula: @visita.demo, @artista.demo e @lume.passagem (comunidade). Consulte o README para entrar."
   );
 } finally {
   fecharBancoCypher();

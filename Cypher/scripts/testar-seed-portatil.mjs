@@ -37,11 +37,12 @@ const porta = socket.address().port;
 await new Promise(r => socket.close(r));
 const base = "http://127.0.0.1:" + porta;
 let processo;
+let db;
 const iniciar = async () => {
   processo = spawn(process.execPath, ["dist/src/aplicacao.js"], {
     env: { ...ambiente, PORT: String(porta) },
     windowsHide: true,
-    stdio: "ignore",
+    stdio: ["ignore", "ignore", "inherit"],
   });
   for (let i = 0; i < 140; i++) {
     try {
@@ -63,16 +64,31 @@ const parar = async () => {
   });
 };
 const contar = (db, t) => db.prepare("SELECT count(*) n FROM " + t).get().n;
+const comunidadeDelta = {
+  usuarios: 4, perfis: 4, identificadores_usuario: 4, profissoes_usuario: 8,
+  comentarios_conteudo: 16, profissionais_seguidos: 28, curtidas_obras: 6,
+  eventos_acompanhamentos: 5, catalogo_cena: 5,
+};
+function verificarComunidade(db) {
+  assert.equal(contar(db, "conversas"), 6);
+  assert.equal(contar(db, "mensagens"), 25);
+  assert.ok(contar(db, "interacoes_conteudo") > 40);
+  assert.ok(contar(db, "mensagens_leituras") < 25);
+  assert.equal(db.prepare("SELECT count(*) n FROM mensagens m JOIN conversas c ON c.id=m.conversa_id WHERE m.autor_id NOT IN (c.participante_a,c.participante_b) OR m.criada_em < c.criada_em").get().n, 0);
+  return ["profissionais_seguidos", "interacoes_conteudo", "curtidas_obras", "eventos_acompanhamentos", "comentarios_conteudo", "conversas", "mensagens", "mensagens_leituras"]
+    .map(t => db.prepare("SELECT * FROM " + t + " ORDER BY rowid").all());
+}
 try {
   // Exatamente o mesmo boot da aplicação. Não há SQLite fornecido no workspace.
   assert.equal(fs.existsSync(banco), false);
   await iniciar();
   await parar();
-  let db = new Database(banco, { readonly: true });
+  db = new Database(banco, { readonly: true });
   for (const [t, rows] of Object.entries(acervo.tabelas)) {
     if (t === "preferencias_contato") continue; // defaults podem ser criados pela aplicação
-    assert.equal(contar(db, t), rows.length, t);
+    assert.equal(contar(db, t), rows.length + (comunidadeDelta[t] || 0), t);
   }
+  const comunidadeInicial = verificarComunidade(db);
   assert.equal(db.pragma("integrity_check", { simple: true }), "ok");
   assert.deepEqual(db.pragma("foreign_key_check"), []);
   assert.equal(contar(db, "sessoes"), 0);
@@ -131,6 +147,23 @@ try {
     ?.split(";")[0];
   assert.ok(cookie);
   const get = p => http(base + p, { headers: { cookie } });
+  const entrarComunidade = await fetch(base + "/entrar");
+  const csrfLume = entrarComunidade.headers.getSetCookie().find(s => s.startsWith("cypher_csrf="))?.split(";")[0];
+  assert.ok(csrfLume);
+  const loginLume = await fetch(base + "/entrar", {
+    method: "POST", redirect: "manual",
+    headers: { cookie: csrfLume, "x-csrf-token": csrfLume.split("=")[1] },
+    body: new URLSearchParams({ identificador: "lume.passagem", password: "CypherDemo!2026" }),
+  });
+  const sessaoLume = loginLume.headers.getSetCookie().find(s => s.startsWith("cypher_session="))?.split(";")[0];
+  assert.ok(sessaoLume, "login do personagem fictício");
+  const getLume = p => fetch(base + p, { headers: { cookie: sessaoLume } });
+  assert.match(await (await getLume("/mensagens")).text(), /Estúdio Quarteirão/);
+  const conversaDemo = "/mensagens/demo-comunidade-conversa-galeria-da-roda";
+  assert.match(await (await getLume(conversaDemo)).text(), /tudo na capa/);
+  assert.ok([403, 404].includes((await get(conversaDemo)).status), "outro visitante não acessa o diálogo");
+  assert.ok((await (await get("/interacoes/projeto/demo-cx-luz-de-concreto")).text()).includes("microfone muda de mão"), "comentário renderizado");
+  assert.ok((await (await getLume("/colecoes")).text()).includes("Luz de Concreto"), "salvo na coleção");
   const descoberta = await get("/descoberta");
   assert.equal(descoberta.status, 200);
   const html = await descoberta.text();
@@ -168,7 +201,7 @@ try {
     "profissionais_seguidos",
     "ofertas_beats",
   ])
-    assert.equal(contar(db, t), acervo.tabelas[t].length, t);
+    assert.equal(contar(db, t), acervo.tabelas[t].length + (comunidadeDelta[t] || 0), t);
   assert.equal(
     db
       .prepare(
@@ -210,9 +243,10 @@ try {
   assert.equal(primeira.status, 0, primeira.stderr || primeira.stdout);
   db = new Database(destinoRestauro, { readonly: true });
   for (const [t, rows] of Object.entries(acervo.tabelas)) {
-    assert.equal(contar(db, t), rows.length, t);
+    if (t !== 'preferencias_contato') assert.equal(contar(db, t), rows.length + (comunidadeDelta[t] || 0), t);
   }
   assert.deepEqual(db.pragma("foreign_key_check"), []);
+  assert.deepEqual(verificarComunidade(db), comunidadeInicial);
   assert.equal(db.prepare("SELECT descricao FROM obras WHERE id=?").get(obraTeste)?.descricao, acervo.tabelas.obras[0].descricao);
   db.close();
   for (const a of acervo.assets) {
@@ -229,11 +263,13 @@ try {
   assert.equal(db.prepare("SELECT tipo_conta FROM usuarios WHERE id=?").get(usuarioTeste)?.tipo_conta, "consumidor");
   assert.equal(db.prepare("SELECT descricao FROM obras WHERE id=?").get(obraTeste)?.descricao, descricaoTeste);
   db.close();
+  console.log("OK: comunidade fictícia reproduzida no restauro, comentários públicos e conversas privadas.");
   console.log("OK: reinicio preserva dados novos e edicoes; restauro isolado confirmado e sobrescrita recusada.");
   console.log(
     "OK: inicialização nova, 41 selos, catálogo, login de aula, 15 mídias, licenciamento local e reinício sem duplicação."
   );
 } finally {
+  if (db?.open) db.close();
   await parar();
   // A pasta é criada por este teste, sob os.tmpdir().
   if (

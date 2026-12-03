@@ -1,4 +1,4 @@
-<% const fotoAvatar = typeof capaUsuario==='function' ? capaUsuario('perfil',usuario.id) : ''; %>
+<% const fotoAvatar = typeof avatarUsuario === 'function' ? avatarUsuario() : ''; %>
 <% if(fotoAvatar){ %>
   <img class="avatar-photo" src="<%= fotoAvatar %>" alt="">
 <% }else{ %>

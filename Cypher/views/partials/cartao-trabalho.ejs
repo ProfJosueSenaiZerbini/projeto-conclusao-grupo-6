@@ -1,6 +1,8 @@
 <article class="et-card et-card--<%= item.modalidade %><%= item.tipo === 'Letra' ? ' et-card--letra' : '' %>">
   <a href="<%= href %>" class="et-card-link">
-    <span class="et-art" aria-hidden="true"><span><%- icones[item.icone] %></span></span>
+    <span class="et-art" aria-hidden="true">
+      <% if (item.capa) { %><img src="<%= item.capa %>" alt="" loading="lazy" decoding="async"><% } else { %><span><%- icones[item.icone] %></span><% } %>
+    </span>
     <div class="et-card-copy">
       <h3><%= item.titulo %></h3>
       <p><%= item.autor %></p>

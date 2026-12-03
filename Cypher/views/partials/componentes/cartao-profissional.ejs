@@ -1,7 +1,6 @@
 <%
   const fotoDemonstrativa = imagemPerfilDemo(perfil.handle);
-  const fotoEnviada = typeof capaUsuario === 'function' ? capaUsuario('perfil', perfil.id) : '';
-  const foto = fotoEnviada || (fotoDemonstrativa ? '/img/' + fotoDemonstrativa : '');
+  const foto = typeof capaUsuario === 'function' ? capaUsuario('perfil', perfil.id) : (fotoDemonstrativa ? '/img/' + fotoDemonstrativa : '');
   const profissoes = perfil.profissoes ?? [];
   const mostrarHandle = perfil.handle && perfil.handle !== perfil.nome;
   const detalhes = [perfil.local, ...perfil.detalhes.slice(0, 2)].filter(Boolean);

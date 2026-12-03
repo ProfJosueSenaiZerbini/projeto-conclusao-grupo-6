@@ -9,12 +9,12 @@ import { podeIniciarConversa } from "./contatosOportunidades.js";
 import {
   discoDemo,
   idFaixaDemo,
-  imagemPerfilDemo,
   imagemPublicacaoDemo,
 } from "./catalogoDemonstrativo.js";
 import { plataformaDaObra } from "./catalogoObras.js";
 import {
   capaPublicacao,
+  fotoPerfilVisivel,
   listarMidiasPublicacoes,
 } from "./midiasPublicacoes.js";
 import {
@@ -33,8 +33,9 @@ import { podePublicar } from "./permissoes.js";
 import { projetoTrabalho } from "./projetosTrabalho.js";
 import { reputacaoPublica } from "./colaboracoes.js";
 import { seloPerfil } from "./seloPerfil.js";
-import { conexoesCena, itemCena } from "./catalogoCena.js";
+import { conexoesCena } from "./catalogoCena.js";
 import { enderecoObra } from "./enderecosPerfil.js";
+import { totalSeguidoresPerfil } from "./interacoesConteudo.js";
 
 export type NavegacaoPerfil = {
   aba?: string;
@@ -276,12 +277,7 @@ export function montarApresentacao(
   }
   const midias = listarMidiasPublicacoes(visitante.id, "perfil", p.id);
   const capa = midias.find(m => m.posicao === "capa");
-  const foto = midias.find(m => m.posicao === "principal");
-  const slugFoto =
-    itemCena("perfil", p.id)?.dados.slug || (p.demo ? p.handle : "");
-  const fotoCatalogo = slugFoto
-    ? imagemPerfilDemo("@" + slugFoto.replace(/^@/, ""))
-    : "";
+  const foto = fotoPerfilVisivel(visitante.id, p.id, p.handle);
   let destaque: { titulo: string; url: string; imagem: string } | null = null;
   if (!capa) {
     for (const item of acervo) {
@@ -333,6 +329,7 @@ export function montarApresentacao(
     contexto,
     rep,
     selo: seloPerfil(p.id),
+    seguidores: totalSeguidoresPerfil(p.id),
     editavel,
     proprio,
     outraPessoa,
@@ -343,11 +340,7 @@ export function montarApresentacao(
       objetoDisponivel(db, "perfil", visitante.id, p.id),
     conversa: conversa?.id,
     iniciarConversa: contato && podeIniciarConversa(visitante.id, p.id),
-    foto: foto
-      ? "/midias-de-publicacao/" + foto.id
-      : fotoCatalogo
-        ? "/img/" + fotoCatalogo
-        : "",
+    foto,
     capa: capa ? "/midias-de-publicacao/" + capa.id : "",
     destaque,
     itens: visiveis,

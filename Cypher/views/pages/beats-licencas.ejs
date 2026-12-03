@@ -14,9 +14,9 @@
 <% if(beat.proprio){ %><a class="bl-button bl-outline" href="/creditos/gerir/beat/<%= encodeURIComponent(beat.id) %>">Gerenciar créditos</a><% } %>
 <div class="bl-heading"><div><span class="bl-eyebrow">ESCOLHA COM CLAREZA</span><h2>Um beat. Suas possibilidades.</h2></div><% if(beat.proprio){ %><a class="bl-button" href="/banco-de-beats/<%= beat.id %>/gestao">Gerenciar arquivos e ofertas</a><% } %></div>
 <% if(beat.vendidoExclusivo){ %><p class="bl-feedback"><strong>Vendido com exclusividade</strong><%= beat.compradorExclusivo?' · '+beat.compradorExclusivo:'' %>. Este instrumental não aceita novas aquisições.</p><% }else if(!beat.disponivel){ %><p class="bl-feedback">Novas aquisições estão pausadas. As licenças anteriores permanecem disponíveis.</p><% } %>
-<div class="bl-offers"><% beat.ofertas.forEach(o=>{ %><article class="bl-offer"><div class="bl-offer-top"><span class="bl-badge"><%= o.modalidade==='free'?'Free Use':o.modalidade==='premium'?'Premium não exclusiva':'Exclusiva sob negociação' %></span><small>Versão <%= o.numero %></small></div><h3><%= o.termos.titulo %></h3><strong class="bl-price"><%= o.modalidade==='free'?'Sem cobrança':o.modalidade==='premium'?preco(o.preco_centavos):'Converse sobre os termos' %></strong>
+<div class="bl-offers"><% beat.ofertas.forEach(o=>{ %><article class="bl-offer"><div class="bl-offer-top"><span class="bl-badge"><%= o.modalidade==='free'?'Free Use':o.modalidade==='premium'?'Premium não exclusiva':'Exclusiva sob negociação' %></span><small>Versão <%= o.numero %></small></div><h3><%= o.termos.titulo %></h3><strong class="bl-price"><%= o.modalidade==='free'?'Sem cobrança':o.modalidade==='premium'?(beat.checkoutCatalogo?'Sem cobrança':preco(o.preco_centavos)):'Converse sobre os termos' %></strong>
 <dl class="bl-terms"><% [['usos','Usos permitidos'],['restricoes','Restrições'],['creditos','Créditos'],['limites','Limites'],['entregaveis','O que você recebe']].forEach(([k,n])=>{ %><div><dt><%= n %></dt><dd><%= o.termos[k] %></dd></div><% }) %></dl>
-<% if(o.modalidade==='exclusiva'){ %><p class="bl-note">A exclusividade tem condições próprias, combinadas diretamente com o produtor.</p><% }else if(!beat.proprio&&beat.disponivel){ %><form method="post" action="/banco-de-beats/<%= beat.id %>/ofertas/<%= o.id %>/adquirir" class="bl-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="chave_envio" value="<%= chave %>-<%= o.id %>"><input type="hidden" name="versao" value="<%= o.versao_id %>"><label class="bl-check"><input type="checkbox" required name="aceite" value="sim">Li e aceito estes termos de utilização, versão <%= o.numero %>.</label><button class="bl-button"><%= o.modalidade==='free'?'Aceitar Free Use e acessar arquivos':'Comprar licença Premium' %></button></form><% } %></article><% }) %></div>
+<% if(o.modalidade==='exclusiva'){ %><p class="bl-note">A exclusividade tem condições próprias, combinadas diretamente com o produtor.</p><% }else if(!beat.proprio&&beat.disponivel){ %><form method="post" action="/banco-de-beats/<%= beat.id %>/ofertas/<%= o.id %>/adquirir" class="bl-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="chave_envio" value="<%= chave %>-<%= o.id %>"><input type="hidden" name="versao" value="<%= o.versao_id %>"><label class="bl-check"><input type="checkbox" required name="aceite" value="sim">Li e aceito estes termos de utilização, versão <%= o.numero %>.</label><button class="bl-button"><%= o.modalidade==='free'?'Aceitar Free Use e acessar arquivos':beat.checkoutCatalogo?'Revisar licença sem cobrança':'Comprar licença Premium' %></button></form><% } %></article><% }) %></div>
 <% if(!beat.ofertas.length){ %><section class="bl-panel"><h3>As condições ainda estão sendo preparadas.</h3><p>Este beat ainda não possui uma oferta de utilização disponível.</p></section><% } %>
 <p class="bl-note">Free Use e Premium possuem condições próprias. A licença autoriza os usos descritos na oferta e preserva a autoria do produtor.</p>
 <% } %>
@@ -33,8 +33,58 @@
 <div class="bl-two"><% [['usos','Usos permitidos',2000,10],['restricoes','Restrições',2000,10],['creditos','Atribuição e créditos',600,3],['limites','Limites de uso',1200,3],['entregaveis','Entregáveis',600,3]].forEach(([k,n,max,min])=>{ %><label><%= n %><textarea name="<%= k %>" required minlength="<%= min %>" maxlength="<%= max %>" rows="3"><%= valor(k,t[k]||'') %></textarea></label><% }) %></div>
 <fieldset><legend>Arquivos autorizados nesta oferta</legend><% const entregas=beat.arquivos.filter(a=>a.finalidade==='entrega'); if(!entregas.length){ %><p class="bl-note">Envie ao menos um arquivo de entrega antes de publicar a oferta.</p><% } entregas.forEach(a=>{ %><label class="bl-check"><input type="checkbox" name="arquivos" value="<%= a.id %>" <%= selecionados.includes(a.id)?'checked':'' %>><%= a.nome %></label><% }) %></fieldset><p class="bl-note">Informe apenas permissões que você tem autorização para conceder. Samples e contribuições de terceiros continuam sujeitos aos direitos correspondentes.</p><button class="bl-button" <%= !entregas.length?'disabled':'' %>><%= oferta?'Publicar nova versão':'Publicar oferta' %></button></form></section>
 <% } %>
-<% if(tela==='confirmar'){ const p=pedido,s=p.snapshot; %><header class="bl-heading"><div><span class="bl-eyebrow">CONFIRA O SEU PEDIDO</span><h2>Uma batida. Seu próximo passo.</h2><p>Revise os arquivos e as condições da licença.</p></div></header><div class="bl-two"><section class="bl-panel"><h3><%= s.titulo %></h3><p><%= s.produtor %> · <%= s.oferta.titulo %></p><strong class="bl-price">Sem cobrança</strong><p class="bl-note">Premium não exclusiva · <%= s.arquivos.length %> arquivo(s)</p><ul class="bl-file-list"><% s.arquivos.forEach(a=>{ %><li><strong><%= a.nome %></strong></li><% }) %></ul><form method="post" action="/compras/<%= p.id %>/confirmar" class="bl-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label class="bl-check"><input type="checkbox" name="confirmacao" value="sim" required>Aceito as condições da licença.</label><button class="bl-button">Confirmar licença</button></form></section><section class="bl-panel"><h3>Os termos do seu som</h3><dl class="bl-terms"><% [['usos','Usos permitidos'],['restricoes','Restrições'],['creditos','Créditos'],['limites','Limites'],['entregaveis','Entregáveis']].forEach(([k,n])=>{ %><div><dt><%= n %></dt><dd><%= s.oferta[k] %></dd></div><% }) %></dl></section></div><% } %><% if(tela==='compras'){ %><header class="bl-hero"><div><span class="dc-stamp">SEU ACERVO DE LICENÇAS</span><h2>Do aceite<br>ao próximo som.</h2><p>Consulte suas compras, termos aceitos e arquivos autorizados.</p></div><span class="bl-record" aria-hidden="true"><%- icones.headphones %></span></header><div class="bl-purchases"><% itens.forEach(p=>{ %><a class="bl-purchase" href="/compras/<%= p.id %>"><div><small><%= p.snapshot.modalidade==='free'?'Free Use':'Premium não exclusiva' %> · <%= data(p.criado_em) %></small><h3><%= p.snapshot.titulo %></h3><p><%= p.snapshot.oferta.titulo %></p></div><span class="bl-badge"><%= p.estado %></span><strong><%= p.checkoutCatalogo ? 'Sem cobrança' : preco(p.valor_centavos) %></strong><span aria-hidden="true"><%- icones.arrowUpRight %></span></a><% }) %><% if(!itens.length){ %><section class="bl-panel"><h3>Seu próximo som pode começar aqui.</h3><p>Os pedidos e aceites que você realizar aparecerão nesta área.</p><a class="bl-button" href="/banco-de-beats">Explorar o Banco de Beats</a></section><% } %></div><% } %>
+<% if(tela==='confirmar'){ const p=pedido,s=p.snapshot; %><ol class="bl-checkout-steps" aria-label="Etapas da aquisição"><li>1. Termos aceitos</li><li aria-current="step">2. Revisar licença</li><li>3. Acessar arquivos</li></ol><header class="bl-heading"><div><span class="bl-eyebrow">CONFIRA O SEU PEDIDO</span><h2>Revise sua licença.</h2><p>Confira os arquivos e os termos antes de liberar o download. Nenhum pagamento será realizado.</p></div></header><div class="bl-two"><section class="bl-panel"><h3><%= s.titulo %></h3><p><%= s.produtor %> · <%= s.oferta.titulo %></p><strong class="bl-price">Sem cobrança</strong><p class="bl-note">Premium não exclusiva · <%= s.arquivos.length %> arquivo(s)</p><ul class="bl-file-list"><% s.arquivos.forEach(a=>{ %><li><strong><%= a.nome %></strong></li><% }) %></ul><form method="post" action="/compras/<%= p.id %>/confirmar" class="bl-form" data-beat-confirm><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label class="bl-check"><input type="checkbox" name="confirmacao" value="sim" required>Aceito as condições da licença.</label><button class="bl-button" type="submit">Confirmar licença</button><p class="bl-note" role="status" data-beat-confirm-status hidden></p><a class="bl-link" href="/banco-de-beats/<%= encodeURIComponent(p.beat_id) %>">Voltar ao beat</a></form></section><section class="bl-panel"><h3>Os termos do seu som</h3><dl class="bl-terms"><% [['usos','Usos permitidos'],['restricoes','Restrições'],['creditos','Créditos'],['limites','Limites'],['entregaveis','Entregáveis']].forEach(([k,n])=>{ %><div><dt><%= n %></dt><dd><%= s.oferta[k] %></dd></div><% }) %></dl></section></div><% } %><% if(tela==='compras'){ %>
+<header class="bl-hero bl-hero--purchases">
+  <div><span class="dc-stamp">SEU ACERVO DE LICENÇAS</span><h2>Do aceite ao próximo som.</h2><p>Consulte suas licenças, os termos aceitos e os arquivos liberados.</p></div>
+  <span class="bl-record" aria-hidden="true"><%- icones.headphones %></span>
+</header>
+<section class="bl-library" aria-labelledby="bl-library-title">
+  <div class="bl-library-heading">
+    <h2 id="bl-library-title">Seus pedidos</h2>
+    <span><%= itens.length %> <%= itens.length===1?'registro':'registros' %></span>
+  </div>
+  <% if(itens.length){ %>
+    <ul class="bl-purchases">
+      <% const rotulos = {
+        criando:'Aguardando confirmação', pendente:'Pendente', aprovado:'Aprovado',
+        rejeitado:'Não aprovado', cancelado:'Cancelado', reembolsado:'Reembolsado', contestado:'Contestado'
+      }; %>
+      <% itens.forEach(p=>{ const s=p.snapshot;
+        const liberada=p.estado==='aprovado' && p.licenca_id && !p.suspensa_em;
+        const status=p.estado==='aprovado' && p.suspensa_em ? 'Entrega suspensa' : rotulos[p.estado] || 'Consulte o pedido';
+        const estadoVisual=p.estado==='aprovado' && p.suspensa_em ? 'suspenso' : p.estado;
+        const cta=liberada?'Ver licença e arquivos':'Ver detalhes do pedido';
+        const qtd=s.arquivos.length;
+      %>
+        <li class="bl-purchase-card" data-estado="<%= estadoVisual %>">
+          <div class="bl-purchase-top">
+            <span class="bl-purchase-icon" aria-hidden="true"><%- icones.headphones %></span>
+            <span class="bl-purchase-status"><%= status %></span>
+          </div>
+          <span class="bl-purchase-type"><%= s.modalidade==='free'?'Free Use':'Premium não exclusiva' %></span>
+          <h3><%= s.titulo %></h3>
+          <p class="bl-purchase-producer">Por <%= s.produtor %></p>
+          <dl class="bl-purchase-info">
+            <div><dt>Oferta</dt><dd><%= s.oferta.titulo %></dd></div>
+            <div><dt>Data do pedido</dt><dd><%= data(p.criado_em) %></dd></div>
+            <div><dt>Valor do pedido</dt><dd><%= p.checkoutCatalogo || s.modalidade==='free' ? 'Sem cobrança' : preco(p.valor_centavos) %></dd></div>
+            <div><dt>Arquivos</dt><dd><%= liberada ? qtd + (qtd===1?' liberado':' liberados') : 'Não liberados' %></dd></div>
+          </dl>
+          <a class="bl-purchase-action" href="/compras/<%= encodeURIComponent(p.id) %>">
+            <%= cta %><span class="sr-only"> de <%= s.titulo %></span><span aria-hidden="true"><%- icones.arrowRight %></span>
+          </a>
+        </li>
+      <% }) %>
+    </ul>
+  <% } else { %>
+    <div class="bl-panel bl-library-empty"><h3>Seu próximo som pode começar aqui.</h3><p>Os pedidos e aceites que você realizar aparecerão nesta área.</p><a class="bl-button" href="/banco-de-beats">Explorar o Banco de Beats</a></div>
+  <% } %>
+</section>
+<% } %>
 <% if(tela==='pedido'){ const p=pedido,s=p.snapshot; %><header class="bl-heading"><div><span class="bl-eyebrow"><%= s.modalidade==='free'?'AUTORIZAÇÃO FREE USE':'SUA LICENÇA PREMIUM' %></span><h2><%= s.titulo %></h2><p><%= s.oferta.titulo %> · <%= s.produtor %></p><small>Protocolo <%= p.id %> · <%= data(p.criado_em) %></small></div><span class="bl-badge"><%= p.estado %></span></header>
+<% if(typeof confirmouCatalogo!=='undefined' && confirmouCatalogo && p.checkoutCatalogo && p.estado==='aprovado' && p.licenca_id && !p.suspensa_em){ %>
+  <div class="bl-checkout-success"><span class="bl-eyebrow">3 / LICENÇA LIBERADA</span><p><strong>Licença confirmada.</strong> Nenhum valor foi cobrado. Sua licença e os arquivos já estão disponíveis abaixo.</p></div>
+<% } %>
 <% if(retorno){ %><p class="bl-feedback">Você voltou do checkout. A liberação depende da confirmação consultada no Mercado Pago. Use “Atualizar situação” se o pedido ainda estiver pendente.</p><% } %>
 <div class="bl-two"><section class="bl-panel"><h3>Seu pedido</h3><strong class="bl-price"><%= p.checkoutCatalogo ? 'Sem cobrança' : preco(p.valor_centavos) %></strong><p class="bl-note"><%= s.modalidade==='free'?'Sem cobrança, conforme os termos aceitos.':'Uma licença, os arquivos da oferta e as condições que você escolheu.' %></p><div class="bl-actions">
 <% if(s.modalidade==='premium'&&['criando','pendente','rejeitado'].includes(p.estado)){ %><form method="post" action="/compras/<%= p.id %>/finalizar"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="bl-button" <%= !checkoutDisponivel&&!p.checkoutCatalogo?'disabled':'' %>><%= p.checkoutCatalogo ? 'Revisar licença' : 'Continuar para o pagamento' %></button></form><% if(!p.checkoutCatalogo){ %><p class="bl-note"><%= checkoutDisponivel ? 'Este checkout não realiza cobranças.' : 'O pagamento está temporariamente indisponível. Seu pedido permanece salvo para você continuar depois.' %></p><% } %><% } %>

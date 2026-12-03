@@ -36,9 +36,14 @@
           <header><div class="et-heading"><h2 id="titulo-<%= g.id %>"><%= g.nome %> <span class="cy-count-sticker"><%= g.quantidade %></span></h2><p><%= g.descricao %></p></div>
           <% if (!secao && g.quantidade) { %><a class="et-more" href="<%= url(g.id) %>"><%= g.todos %> <%- icones.arrowRight %></a><% } %></header>
           <% if (g.quantidade) { %>
-            <div class="et-grid <%= g.proprio ? '' : 'et-participacoes' %> <%= secao ? 'et-completa' : '' %>" aria-label="<%= g.nome %>">
+            <% const carrossel = !secao && g.proprio; const trilho = "et-trilho-" + g.id; %>
+            <% if (carrossel) { %><div class="dc-rail et-workspace-rail"><% } %>
+            <div class="et-grid <%= g.proprio ? '' : 'et-participacoes' %> <%= secao ? 'et-completa' : '' %><%= carrossel ? ' et-trilho' : '' %>" aria-label="<%= g.nome %>"<% if (carrossel) { %> id="<%= trilho %>" role="region" tabindex="0"<% } %>>
               <% g.itens.forEach(item => { %><%- include('../partials/cartao-trabalho',{item, href:item.detalhes + url(secao).slice(path.length), participacao:!g.proprio}) %><% }) %>
             </div>
+            <% if (carrossel) { %>
+              <%- include('../partials/componentes/navegacao-horizontal', { faixa: trilho, titulo: g.nome, rotulo: "Navegar em " + g.nome }) %>
+            </div><% } %>
           <% } else { %>
             <div class="et-empty <%= g.proprio ? 'et-empty-main' : '' %>">
               <span class="et-empty-icon" aria-hidden="true"><%- q ? icones.search : g.proprio ? icones.disc : icones.users %></span>
@@ -71,5 +76,6 @@
     <%- include('../partials/navegacao-mobile', { rotaAtual: path }) %>
   </div>
 </div>
+<script src="/js/navegacao-horizontal.js" defer></script>
 <script src="/js/espaco-trabalho.js" defer></script>
 <%- include('../partials/fim-pagina') %>

@@ -23,6 +23,7 @@
     numero.addEventListener("animationend", () => numero.remove(), { once: true });
   }
   const audio = new Audio();
+  audio.addEventListener("play", () => document.dispatchEvent(new CustomEvent("cypher:audio-play", { detail: audio })));
   audio.preload = "none";
   let atual = null;
   let falhou = false;

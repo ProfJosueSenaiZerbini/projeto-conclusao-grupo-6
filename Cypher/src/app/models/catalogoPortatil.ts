@@ -3,6 +3,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { caminhoBancoCypher, conexaoInternaCypher } from "./bancoDados.js";
 import { pastaMidias } from "./projetosTrabalho.js";
+import { popularComunidadeDemonstrativa } from "./comunidadeDemonstrativa.js";
 import { validarComposicao } from "./composicaoSelo.js";
 
 type Linha = Record<string, string | number | null>;
@@ -176,9 +177,10 @@ export function popularCatalogoPortatil() {
             fs.closeSync(fd);
           }
         }
+        const comunidade = popularComunidadeDemonstrativa();
         if (db.pragma("foreign_key_check").length)
           throw Error("Falha na integridade referencial do catálogo.");
-        return { inseridos, arquivos: criados.length };
+        return { inseridos, arquivos: criados.length, comunidade };
       })
       .immediate();
   } catch (erro) {

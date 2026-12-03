@@ -92,12 +92,28 @@ export function capaPublicacao(ator: string, tipo: string, id: string) {
   )?.id;
 }
 export function fotoPerfilVisivel(ator: string, alvo: string, identificador?: string) {
-  if (!identificador || !objetoDisponivel(db(), "perfil", alvo, ator)) return "";
+  if (!objetoDisponivel(db(), "perfil", alvo, ator)) return "";
+  const perfil = db().prepare(
+    "SELECT p.identificador, u.demonstracao, u.tipo_conta FROM perfis p JOIN usuarios u ON u.id=p.usuario_id WHERE p.usuario_id=?"
+  ).get(alvo) as { identificador: string; demonstracao: number; tipo_conta: string } | undefined;
+  if (!perfil) return "";
   const enviada = capaPublicacao(ator, "perfil", alvo);
-  const catalogo = !enviada ? imagemPerfilDemo(identificador) : "";
-  return enviada
-    ? `/midias-de-publicacao/${encodeURIComponent(enviada)}`
-    : catalogo ? `/img/${catalogo}` : "";
+  if (enviada) return fs.statSync(path.join(pastaMidiasPublicacoes(), enviada), { throwIfNoEntry: false })?.isFile()
+    ? "/midias-de-publicacao/" + encodeURIComponent(enviada) : "";
+
+  // Somente identidades do catálogo têm retratos embutidos no projeto.
+  if (perfil.tipo_conta !== "profissional") return "";
+  const demo = db().prepare(
+    "SELECT json_extract(dados_json,'$.slug') AS slug FROM catalogo_cena WHERE tipo='perfil' AND id=? AND ficcional=1"
+  ).get(alvo) as { slug: string | null } | undefined;
+  if (!demo?.slug && !perfil.demonstracao) return "";
+  // Uma foto carregada e depois retirada não deve ser substituída por uma foto antiga do catálogo.
+  if (db().prepare(
+    "SELECT 1 FROM midias_publicacoes WHERE objeto_tipo='perfil' AND objeto_id=? AND finalidade='imagem' AND posicao='principal' LIMIT 1"
+  ).get(alvo)) return "";
+  const arquivo = imagemPerfilDemo(demo?.slug ? "@" + demo.slug.replace(/^@/, "") : perfil.identificador || identificador || "");
+  return arquivo && fs.statSync(path.join("public", "img", arquivo), { throwIfNoEntry: false })?.isFile()
+    ? "/img/" + arquivo.split("/").map(encodeURIComponent).join("/") : "";
 }
 export function salvarMidiaPublicacao(
   ator: string,

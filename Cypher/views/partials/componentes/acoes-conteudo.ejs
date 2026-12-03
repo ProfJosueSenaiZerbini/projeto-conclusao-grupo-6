@@ -15,7 +15,7 @@
     <% } %>
     <% const seguir = tipo === 'perfil';
        const marcada = seguir ? e.segue : e.salvo;
-       const mostrarAcao = seguir ? e.podeSeguir || e.segue : (typeof ocultarSalvar === 'undefined' || !ocultarSalvar); %>
+       const mostrarAcao = seguir ? (typeof ocultarSeguir === "undefined" || !ocultarSeguir) && (e.podeSeguir || e.segue) : (typeof ocultarSalvar === 'undefined' || !ocultarSalvar); %>
     <% if (mostrarAcao) { %>
       <form method="post" action="<%= endereco %>/<%= seguir ? 'seguir' : 'salvar' %>" <% if (!lista) { %>data-ci-action="<%= seguir ? 'seguir' : 'salvar' %>"<% } %>>
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">

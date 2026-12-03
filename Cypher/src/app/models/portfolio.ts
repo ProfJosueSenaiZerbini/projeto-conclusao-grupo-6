@@ -1,8 +1,7 @@
 import { objetoDisponivel } from "./politicasModeracao.js";
-import { capaPublicacao } from "./midiasPublicacoes.js";
+import { capaVisualPublicacao } from "./capasPublicacoes.js";
 import { conexaoInternaCypher } from "./bancoDados.js";
 import { conta, semBloqueio, um, todos } from "./oportunidades.js";
-import { podeVerProjeto, projetoTrabalho } from "./projetosTrabalho.js";
 import { profissoesCatalogo } from "./modeloPerfil.js";
 import { rotuloProfissional } from "./tratamentoProfissional.js";
 import { resolverPerfilPublico } from "./identidadeUsuario.js";
@@ -332,20 +331,7 @@ export function montarPortfolio(
         perfilCompartilhavel(i.responsavel, titularId)
     )
     .map(i => {
-      const enviada = capaPublicacao(visitanteId, i.tipo, i.id);
-      let capa = enviada ? "/midias-de-publicacao/" + enviada : "";
-      if (!capa && i.tipo === "projeto" && podeVerProjeto(visitanteId, i.id)) {
-        const p = projetoTrabalho(visitanteId, i.id);
-        capa =
-          p.itens.find(
-            it =>
-              it.mime.startsWith("image/") &&
-              um(
-                "SELECT 1 FROM midias_trabalho WHERE id=? AND publico=1",
-                it.origem_id
-              )
-          )?.url ?? "";
-      }
+      const capa = capaVisualPublicacao(visitanteId, i.tipo, i.id, { somenteGaleriaPublica: true });
       return {
         ...i,
         capa,

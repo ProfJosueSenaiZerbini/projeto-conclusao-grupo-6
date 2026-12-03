@@ -165,7 +165,6 @@
 .is-own .msg-bubble { border-color: color-mix(in srgb, var(--dc-yellow) 42%, var(--dc-line)); background: color-mix(in srgb, var(--dc-yellow) 7%, var(--dc-surface)); }
 .msg-bubble p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; font-size: 14px; }
 .msg-bubble footer { display: flex; align-items: center; justify-content: flex-end; gap: 5px; min-height: 17px; margin-top: 4px; color: var(--dc-muted); font-size: 10px; line-height: 1; }
-.msg-bubble footer .cy-report-link { margin-inline-start: auto; order: 1; }
 .msg-bubble footer time { font-variant-numeric: tabular-nums; letter-spacing: .01em; }
 .msg-delivery { color: var(--dc-muted); font-size: 12px; letter-spacing: -.16em; padding-right: 2px; }
 .msg-delivery.is-read { color: var(--dc-accent); }
@@ -198,17 +197,23 @@
 .msg-file-meta small { color: var(--dc-muted); font-size: 10px; }
 .msg-file-selected button { display: grid; flex: 0 0 26px; place-items: center; width: 26px; height: 26px; border: 1px solid color-mix(in srgb, var(--dc-yellow) 55%, var(--dc-line)); border-radius: 3px 10px; background: var(--dc-surface); color: var(--dc-yellow); cursor: pointer; font-size: 18px; }
 .msg-file-selected[hidden], .msg-upload-status[hidden] { display: none; }
-.msg-attachment { display: grid; gap: 8px; max-width: min(100%, 390px); margin-top: 9px; }
-.msg-attachment > a:has(img) { display: block; overflow: hidden; border: 2px solid color-mix(in srgb, var(--dc-yellow) 68%, var(--dc-line)); border-radius: 3px 16px; background: #080908; box-shadow: 0 0 0 3px color-mix(in srgb, var(--dc-yellow) 12%, transparent); }
-.msg-attachment img, .msg-attachment video { display: block; width: 100%; max-height: 300px; border-radius: 3px 16px; object-fit: contain; }
-.msg-attachment audio { width: 100%; padding: 8px; border: 1px solid color-mix(in srgb, var(--dc-yellow) 65%, var(--dc-line)); border-radius: 3px 14px; background: color-mix(in srgb, var(--dc-yellow) 14%, var(--dc-surface)); accent-color: var(--dc-yellow); }
-.msg-attachment-download { display: flex; align-items: center; gap: 11px; max-width: 100%; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--dc-yellow) 65%, var(--dc-line)); border-radius: 3px 14px; background: color-mix(in srgb, var(--dc-yellow) 13%, var(--dc-surface)); color: var(--dc-ink); text-decoration: none !important; box-shadow: inset 4px 0 var(--dc-yellow); }
-.msg-attachment-icon { display: grid; flex: 0 0 38px; place-items: center; width: 38px; height: 38px; border-radius: 3px 10px; background: var(--dc-yellow); color: #15150f; font-size: 10px; font-weight: 900; }
-.msg-attachment-meta { display: grid; flex: 1; min-width: 0; gap: 3px; }
-.msg-attachment-meta strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.msg-attachment-meta small { color: var(--dc-muted); font-size: 10px; }
-.msg-attachment-download-icon { color: var(--dc-yellow); font-size: 19px; }
-.msg-attachment-caption { padding: 5px 9px; border: 0; background: transparent; color: var(--dc-accent); font-size: 11px; }
+.msg-attachment { display: grid; min-width: 0; max-width: min(390px, 100%); }
+.msg-attachment > a:has(img) { display: block; overflow: hidden; border-radius: 3px 11px; background: var(--dc-surface); }
+.msg-attachment img, .msg-attachment video { display: block; width: 100%; max-height: 300px; border-radius: 3px 11px; object-fit: contain; }
+.msg-attachment audio { display: block; max-width: 100%; width: 245px; }
+.msg-attachment-download {
+  display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 42px; padding: 6px 9px;
+  border: 1px solid var(--dc-line); border-radius: 3px 8px; color: var(--dc-ink);
+  font-size: 13px; font-weight: 700; text-decoration: none;
+}
+.msg-attachment-download span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-attachment-download svg { flex: none; color: var(--dc-accent); }
+.msg-attachment-download:hover { background: var(--dc-hover); }
+.msg-bubble p + .msg-attachment { margin-top: 8px; }
+.msg-chat-head .msg-chat-actions { margin-inline-start: -5px; }
+.msg-chat-head .msg-chat-actions summary { width: 44px; height: 44px; }
+.op-chat-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
 .msg-send-button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--dc-button); border-radius: 50%; background: var(--dc-button); color: var(--dc-button-ink); cursor: pointer; transition: transform .15s ease, filter .15s ease, opacity .15s ease; }
 .msg-send-button { border-color: var(--dc-yellow); background: var(--dc-yellow); color: #15150f; }
 .msg-send-button svg { width: 21px; height: 21px; }

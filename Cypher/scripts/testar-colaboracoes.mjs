@@ -793,6 +793,34 @@ try {
   const html = await (await get("/colaboracoes/" + blind)).text();
   ok(() => assert.ok(!html.includes("SEGREDO_HTML_NAO_EXIBIR")));
   ok(() => assert.ok(!html.includes("avaliador_id")));
+  const sugerir = termo => "/colaboracoes/sugestoes?" + new URLSearchParams({ q: termo });
+  const resultadoSugestao = await get(sugerir("@cole"));
+  assert.equal(resultadoSugestao.status, 200);
+  assert.match(resultadoSugestao.headers.get("cache-control"), /no-store/);
+  ok(() => assert.match(resultadoSugestao.headers.get("content-type"), /json/));
+  const sugestoes = (await resultadoSugestao.json()).itens;
+  ok(() => assert.equal(sugestoes[0]?.arroba, "@colega"));
+  ok(() => assert.deepEqual(Object.keys(sugestoes[0]).sort(), ["arroba", "atuacao", "avatar", "iniciais", "nome"]));
+  const semBloqueados = await get(sugerir("terce"));
+  ok(() => assert.equal(semBloqueados.status, 200));
+  db.prepare("INSERT INTO bloqueios_usuarios(autor_id,alvo_id) VALUES('colega','artista')").run();
+  try {
+    const bloqueados = (await (await get(sugerir("cole"))).json()).itens;
+    ok(() => assert(!bloqueados.some(p => p.arroba === "@colega")));
+  } finally {
+    db.prepare("DELETE FROM bloqueios_usuarios WHERE autor_id='colega' AND alvo_id='artista'").run();
+  }
+  db.prepare("UPDATE perfis SET perfil_publico=0 WHERE usuario_id='colega'").run();
+  try {
+    const privados = (await (await get(sugerir("cole"))).json()).itens;
+    ok(() => assert(!privados.some(p => p.arroba === "@colega")));
+  } finally {
+    db.prepare("UPDATE perfis SET perfil_publico=1 WHERE usuario_id='colega'").run();
+  }
+  const prePreenchido = await get("/colaboracoes/novo?destinatario=%40colega");
+  ok(() => assert.equal(prePreenchido.status, 200));
+  const formularioConvite = await prePreenchido.text();
+  ok(() => assert.match(formularioConvite, /name="destinatario"[^>]*value="@colega"/));
   console.log(
     `Colaborações: ${checks} verificações passaram; estados, prazos, duplo-cego, reputação ponderada, moderação, privacidade, migração e HTTP.`
   );

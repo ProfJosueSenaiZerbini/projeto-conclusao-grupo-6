@@ -1,51 +1,81 @@
-/* Chamadas da cena: selo editorial, tipografia firme e detalhes que ajudam a comparar. */
+/* Mural da cena: cada tipo de chamada tem um grafismo próprio. */
 .cy-call-card {
   --call-tone: var(--dc-olive);
+  --call-mark: repeating-linear-gradient(130deg, transparent 0 13px, currentColor 14px 16px, transparent 17px 27px);
   display: flex;
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
   overflow-wrap: anywhere;
   border: 1px solid var(--dc-line);
-  border-radius: 3px 12px 3px 8px;
+  border-radius: 3px 14px 3px 9px;
   background: var(--dc-panel);
   color: var(--dc-ink);
   box-shadow: var(--dc-shadow);
+  transition: border-color 180ms ease;
 }
-.cy-call-card[data-tipo="servico"] { --call-tone: var(--dc-yellow); }
-.cy-call-card[data-tipo="colaboracao"] { --call-tone: #a68bc8; }
-.cy-call-card[data-tipo="vaga"] { --call-tone: #c9906d; }
+.cy-call-card[data-tipo="servico"] {
+  --call-tone: var(--dc-yellow);
+  --call-mark: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 8px, currentColor 8px 9px, transparent 9px 15px);
+}
+.cy-call-card[data-tipo="projeto"] {
+  --call-mark: repeating-linear-gradient(118deg, transparent 0 13px, currentColor 14px 17px, transparent 18px 29px);
+}
+.cy-call-card[data-tipo="colaboracao"] {
+  --call-tone: #a68bc8;
+  --call-mark: repeating-radial-gradient(circle at 66% 60%, transparent 0 11px, currentColor 12px 13px, transparent 14px 20px);
+}
+.cy-call-card[data-tipo="vaga"] {
+  --call-tone: #c9906d;
+  --call-mark: linear-gradient(90deg, currentColor 1px, transparent 1px) 0 0 / 15px 15px, linear-gradient(currentColor 1px, transparent 1px) 0 0 / 15px 15px;
+}
 .cy-call-card:focus-within { border-color: var(--dc-accent); }
+@media (hover: hover) {
+  .cy-call-card:hover { border-color: var(--call-tone); }
+}
 .cy-call-band {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--dc-line);
-  box-shadow: inset 0 3px var(--call-tone);
-  background:
-    repeating-linear-gradient(135deg, transparent 0 9px, color-mix(in srgb, var(--call-tone) 10%, transparent) 9px 10px),
-    linear-gradient(115deg, color-mix(in srgb, var(--call-tone) 21%, var(--dc-surface)), var(--dc-surface) 86%);
-}
-.cy-call-icon {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  place-items: center;
-  flex: 0 0 31px;
-  height: 31px;
-  border: 1px solid var(--dc-line);
-  border-radius: 2px 6px 2px 4px;
-  background: var(--dc-panel);
+  align-content: start;
+  gap: 12px;
+  min-height: 112px;
+  padding: 13px clamp(12px, 1.3vw, 20px) 15px;
+  border-top: 3px solid var(--call-tone);
+  border-bottom: 1px solid var(--dc-line);
+  background: linear-gradient(115deg, var(--dc-surface) 14%, color-mix(in srgb, var(--call-tone) 22%, var(--dc-surface)));
 }
-.cy-call-icon svg, .cy-call-footer svg { display: block; width: 16px; height: 16px; }
+.cy-call-band::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 46%;
+  color: var(--call-tone);
+  background: var(--call-mark);
+  mask-image: linear-gradient(90deg, transparent, #000);
+  opacity: .28;
+  pointer-events: none;
+  content: "";
+}
+.cy-call-kicker { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
 .cy-call-type, .cy-call-state {
-  font: 700 11px/1.2 "Space Grotesk", sans-serif;
+  font: 700 11px/1.25 "Space Grotesk", sans-serif;
   letter-spacing: .07em;
   text-transform: uppercase;
 }
+.cy-call-type { display: inline-flex; align-items: center; gap: 6px; }
+.cy-call-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 27px;
+  height: 27px;
+  border: 1px solid var(--call-tone);
+  border-radius: 2px 7px 2px 4px;
+  background: var(--dc-panel);
+}
+.cy-call-icon svg, .cy-call-footer svg { display: block; width: 15px; height: 15px; }
 .cy-call-state {
-  margin-inline-start: auto;
-  padding: 4px 6px;
+  padding: 4px 7px;
   border: 1px solid var(--dc-line);
   border-radius: 2px 5px 2px 3px;
   background: var(--dc-panel);
@@ -60,18 +90,17 @@
   vertical-align: .12em;
   content: "";
 }
+.cy-call-band h3 { margin: 0; font: 700 clamp(20px, 1.8vw, 28px)/1.15 "Oswald", sans-serif; }
+.cy-call-band h3 a { color: var(--dc-ink); text-decoration: none; }
+.cy-call-band h3 a:hover, .cy-call-footer a:hover { text-decoration: underline; }
+.cy-call-card a:focus-visible { outline: 2px solid var(--dc-accent); outline-offset: 2px; }
 .cy-call-body {
   display: flex;
   flex: 1;
   flex-direction: column;
-  align-items: stretch;
-  gap: 12px;
-  padding: clamp(13px, 1.25vw, 20px);
+  gap: 11px;
+  padding: clamp(12px, 1.25vw, 18px);
 }
-.cy-call-body h3 { margin: 0; font: 700 clamp(19px, 1.7vw, 25px)/1.16 "Oswald", sans-serif; }
-.cy-call-body h3 a { color: var(--dc-ink); text-decoration: none; }
-.cy-call-body h3 a:hover, .cy-call-footer a:hover { text-decoration: underline; }
-.cy-call-card a:focus-visible { outline: 2px solid var(--dc-accent); outline-offset: 3px; }
 .cy-call-summary {
   display: -webkit-box;
   margin: 0;
@@ -84,24 +113,57 @@
   line-height: 1.5;
 }
 .cy-call-roles { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
-.cy-call-roles li { padding: 4px 7px; border: 1px solid var(--dc-line); border-radius: 2px 5px 2px 3px; background: var(--dc-surface); font-size: 11px; font-weight: 700; }
+.cy-call-roles li {
+  padding: 4px 7px;
+  border: 1px solid var(--dc-line);
+  border-inline-start: 2px solid var(--call-tone);
+  border-radius: 2px 5px 2px 3px;
+  background: var(--dc-surface);
+  font-size: 11px;
+  font-weight: 700;
+}
 .cy-call-facts {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: 8px 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
   margin: auto 0 0;
-  padding-top: 10px;
-  border-top: 1px solid var(--dc-line);
+  overflow: hidden;
+  border: 1px solid var(--dc-line);
+  border-radius: 2px 7px 2px 5px;
+  background: var(--dc-line);
   font-size: 12px;
 }
+.cy-call-facts > div { min-width: 0; padding: 7px 8px; background: var(--dc-surface); }
+.cy-call-facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.cy-call-facts > .cy-call-pay { background: color-mix(in srgb, var(--call-tone) 17%, var(--dc-surface)); }
 .cy-call-facts dt, .cy-call-note, .cy-call-footer > span { color: var(--dc-muted); }
-.cy-call-facts dd { margin: 2px 0 0; font-weight: 700; }
+.cy-call-facts dd { margin: 2px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .cy-call-note { margin: 0; font-size: 12px; }
-.cy-call-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 10px; border-top: 1px solid var(--dc-line); font-size: 12px; }
-.cy-call-footer > span { padding-top: 8px; }
-.cy-call-footer a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; margin-left: auto; color: var(--dc-accent); font-weight: 700; text-decoration: none; }
+.cy-call-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; }
+.cy-call-footer > span { flex: 1 1 85px; min-width: 0; }
+.cy-call-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  margin-inline-start: auto;
+  padding-inline: 9px;
+  border: 1px solid var(--dc-line);
+  border-radius: 2px 7px 2px 5px;
+  background: var(--dc-surface);
+  color: var(--dc-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.cy-call-footer a:is(:hover, :focus-visible) { border-color: var(--dc-accent); }
 .dc-tiles.cy-call-rail { grid-auto-columns: max(235px, calc((100% - 2 * var(--dc-tile-gap) - 12px) / 3)); }
 .cy-call-rail > .cy-call-card { scroll-snap-align: start; }
 @media (max-width: 650px) {
   .dc-tiles.cy-call-rail { grid-auto-columns: min(290px, 89%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cy-call-card { transition: none; }
+}
+@media (forced-colors: active) {
+  .cy-call-band::after { display: none; }
 }

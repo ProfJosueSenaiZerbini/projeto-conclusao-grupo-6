@@ -38,6 +38,12 @@ Para compilar e executar o JavaScript gerado, use `npm run build` e depois `npm 
 
 A navegação usa URLs em português, sem acentos e com hífens: `/descoberta`, `/mensagens`, `/eventos/mapa`, `/banco-de-beats` e `/configuracoes`. As rotas antigas da interface não são aceitas. O endereço técnico do webhook do Mercado Pago permanece separado da navegação.
 
+## Modo apresentação
+
+Depois de clonar o projeto, execute `npm ci` e depois `npm run demo` dentro de `Cypher`. Abra [http://127.0.0.1:3000/entrar](http://127.0.0.1:3000/entrar) e entre com **@lezin** e a senha inicial de ensaio **1234567890**. É uma cópia demonstrativa do perfil e das obras do catálogo, não uma conta oficial do artista.
+
+O comando prepara a base de apresentação, com as obras e as interações da comunidade, sem um cadastro manual. O chat de @lezin contém três conversas fictícias sobre catálogo e créditos, ensaio de set e arte de divulgação. Roda somente no próprio computador, grava em `Cypher/data/apresentacao/` e não reutiliza o banco nem a configuração local da instalação principal. A senha é pública e destinada apenas ao ensaio. Não publique essa base nem exponha o servidor por proxy ou túnel.
+
 ## Configuração local
 
 O banco é criado em `Cypher/data/cypher.sqlite` na inicialização. `PORT` altera a porta padrão (`3000`), e `CYPHER_DB_PATH` define outro caminho para o banco.
@@ -50,6 +56,8 @@ Por padrão, os e-mails são gravados em `Cypher/data/emails`, sem envio externo
 
 - O primeiro `npm run dev` sobre a instalação padrão cria o SQLite, executa as migrações e carrega o catálogo de `Cypher/seeds/catalogo-cypher.json`. Reiniciar não duplica os exemplos nem sobrescreve dados posteriores. Se você definir um banco alternativo vazio com `CYPHER_DB_PATH`, use `CYPHER_SEED_CATALOG=1` para permitir a carga de partida, ou restaure o catálogo antecipadamente pelo comando abaixo.
 - A seed contém os perfis e suas atuações, obras e faixas, ofertas e arquivos de beats, eventos, oportunidades, projetos, portfólios, selos, créditos, colaborações e interações demonstrativas válidas. Os arquivos-fonte de mídia estão em `Cypher/public/`. As cópias operacionais dos beats e das produções são recriadas a partir dessas fontes e verificadas por SHA-256.
+- A comunidade de ensaio também é recriada: acompanhe as conversas de Lume, Nilo, Íris, Fita e Estúdio Quarteirão e as interações deles com o acervo. São personagens e diálogos fictícios. Nenhuma mensagem ou notificação externa é enviada.
+- Para acrescentar o lote a uma cópia demonstrativa já existente, execute `npm run demo:comunidade -- data/cypher.sqlite` dentro de `Cypher`. A carga salva um backup local, não recria contas já existentes e não é reaplicada após o primeiro sucesso.
 - O SQLite de execução é gerado localmente. Não versionamos `Cypher/data/`, bases SQLite de trabalho na pasta de documentação, anexos de mensagens, uploads, contas administrativas, sessões, backups ou credenciais sensíveis.
 - Catálogo não é banco de produção. Os artistas que servem de referência não recebem credenciais de acesso, e a presença de uma mídia de terceiros no acervo não comprova autorização de redistribuição pública. Reveja direitos de uso antes de divulgar o projeto fora do contexto autorizado.
 
@@ -60,7 +68,7 @@ npm run demo:restaurar -- data/ensaio/cypher.sqlite
 npm run demo:contas -- data/ensaio/cypher.sqlite
 ```
 
-O primeiro comando exige um arquivo SQLite novo. O segundo é opcional e idempotente: cria **@visita.demo** (Consumidor) e **@artista.demo** (Profissional), ambas com senha pública de aula **CypherDemo!2026**, e deixa disponível um exemplo local de licença Premium sem transação externa. Use somente em ambiente local isolado. Dados de acesso administrativo continuam exclusivos de cada instalação.
+O primeiro comando exige um arquivo SQLite novo. O segundo é opcional e idempotente: cria **@visita.demo** (Consumidor) e **@artista.demo** (Profissional), libera **@lume.passagem** para apresentar a comunidade, com senha pública de aula **CypherDemo!2026**, e deixa disponível um exemplo local de licença Premium sem transação externa. Use somente em ambiente local isolado. Dados de acesso administrativo continuam exclusivos de cada instalação.
 
 Para abrir esse ambiente no PowerShell:
 
@@ -72,7 +80,7 @@ npm run dev
 
 Em Linux/macOS: `CYPHER_DB_PATH=data/ensaio/cypher.sqlite CYPHER_BIND_HOST=127.0.0.1 npm run dev`.
 
-Entre em `/entrar`. A cópia de trabalho antiga continua intacta. Para verificação automatizada de uma instalação isolada, execute `npm run test:demo`.
+Entre em `/entrar`. Com **@lume.passagem**, abra Mensagens, os projetos Luz de Concreto e Fora do Quadro e os perfis da cena para mostrar a comunidade. A cópia de trabalho antiga continua intacta. Para verificação automatizada de uma instalação isolada, execute `npm run test:demo`.
 
 ## Estado atual
 

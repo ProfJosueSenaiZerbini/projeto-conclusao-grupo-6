@@ -120,12 +120,33 @@
                 </div><%- include("../partials/componentes/navegacao-horizontal", { faixa: "trilho-producoes-descoberta", titulo: "produções", rotulo: "Navegar pelas produções da cena" }) %></div>
               <% } else if (producoes.length) { %><div class="dc-rail"><div id="trilho-producoes-descoberta" class="dc-tiles" role="region" aria-label="Produções da cena — rolagem horizontal" tabindex="0"><% producoes.forEach(item => { %><%- include('../partials/componentes/item-descoberta', { item }) %><% }) %></div><%- include('../partials/componentes/navegacao-horizontal', { faixa: 'trilho-producoes-descoberta', titulo: 'produções', rotulo: 'Navegar pelas produções da cena' }) %></div><% } else { %><div class="dc-empty"><%- icones.music %><div><strong>As obras da comunidade aparecerão aqui.</strong></div></div><% } %>
             </section>
-            <section class="dc-discovery-section"><% cabecao('Novos talentos', '/busca?tipo=pessoas'); %>
-              <% if (novosTalentos.length) { %><div class="dc-rail"><div id="trilho-talentos-descoberta" class="dc-people" role="region" aria-label="Novos talentos — rolagem horizontal" tabindex="0"><% novosTalentos.forEach(item => { %><%- include('../partials/componentes/item-descoberta', { item }) %><% }) %></div><%- include('../partials/componentes/navegacao-horizontal', { faixa: 'trilho-talentos-descoberta', titulo: 'novos talentos', rotulo: 'Navegar pelos novos talentos' }) %></div><% } else { %><div class="dc-empty"><%- icones.users %><div><strong>Novos perfis aparecerão aqui.</strong></div></div><% } %>
-            </section>
-            <section><% cabecao('Profissionais para colaborar', '/busca?tipo=pessoas'); %>
-              <% if (pessoas.length) { %><div class="dc-rail"><div id="trilho-profissionais" class="dc-people" role="region" aria-label="Profissionais para colaborar — rolagem horizontal" tabindex="0"><% pessoas.forEach(item => { %><%- include('../partials/componentes/item-descoberta', { item }) %><% }) %></div><%- include('../partials/componentes/navegacao-horizontal', { faixa: 'trilho-profissionais', titulo: 'profissionais', rotulo: 'Navegar pelos profissionais' }) %></div>
-              <% } else { %><div class="dc-empty"><%- icones.users %><div><strong>Novos nomes por aqui em breve</strong><p>Os perfis públicos de outros profissionais aparecem aqui.</p></div></div><% } %>
+            <% const listasDePerfis = [
+              { chave: 'colaborar', titulo: 'Para colaborar', itens: pessoas, trilho: 'trilho-profissionais', vazio: 'Novos nomes por aqui em breve.' },
+              { chave: 'descobrir', titulo: 'Novas descobertas', itens: novosTalentos, trilho: 'trilho-talentos-descoberta', vazio: 'Outros perfis da cena aparecerão aqui.' }
+            ]; %>
+            <section class="dc-discovery-section dc-scene-profiles" data-dc-people-tabs aria-labelledby="dc-perfis-titulo">
+              <div class="dc-heading">
+                <h2 id="dc-perfis-titulo">Perfis da cena</h2>
+                <a href="/busca?tipo=pessoas" aria-label="Ver todos os perfis">Ver todos <%- icones.arrowRight %></a>
+              </div>
+              <div class="dc-people-tabs" data-dc-people-tablist role="tablist" aria-labelledby="dc-perfis-titulo" hidden>
+                <% listasDePerfis.forEach((lista, indice) => { %>
+                  <button type="button" role="tab" id="dc-perfis-aba-<%= lista.chave %>" aria-controls="dc-perfis-painel-<%= lista.chave %>" aria-selected="<%= indice === 0 %>" tabindex="<%= indice === 0 ? 0 : -1 %>"><%= lista.titulo %></button>
+                <% }); %>
+              </div>
+              <% listasDePerfis.forEach(lista => { %>
+                <div class="dc-people-panel" data-dc-people-panel id="dc-perfis-painel-<%= lista.chave %>">
+                  <h3 class="dc-people-panel-title"><%= lista.titulo %></h3>
+                  <% if (lista.itens.length) { %>
+                    <div class="dc-rail">
+                      <div id="<%= lista.trilho %>" class="dc-people" role="region" aria-label="<%= lista.titulo %>: rolagem horizontal" tabindex="0">
+                        <% lista.itens.forEach(item => { %><%- include('../partials/componentes/item-descoberta', { item }) %><% }); %>
+                      </div>
+                      <%- include('../partials/componentes/navegacao-horizontal', { faixa: lista.trilho, titulo: lista.titulo, rotulo: 'Navegar: ' + lista.titulo }) %>
+                    </div>
+                  <% } else { %><div class="dc-empty"><%- icones.users %><div><strong><%= lista.vazio %></strong></div></div><% } %>
+                </div>
+              <% }); %>
             </section>
             <section><% cabecao('Eventos em destaque', '/eventos?localizacao='); %>
               <% if (eventosDestacados.length) { %>
@@ -184,4 +205,5 @@
   </div>
 </div>
 <script src="/js/descoberta.js" defer></script>
+<script src="/js/navegacao-horizontal.js" defer></script>
 <%- include('../partials/fim-pagina') %>

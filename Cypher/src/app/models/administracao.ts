@@ -157,7 +157,7 @@ export async function prepararSuperAdminLocal() {
     .prepare("SELECT count(*) AS total FROM administradores")
     .get() as { total: number };
   if (total.total) return; // Não emitir credenciais novas para uma conta já existente.
-  const arquivo = path.resolve(process.cwd(), ".env.local");
+  const arquivo = path.resolve(process.env.CYPHER_ENV_FILE ?? ".env.local");
   if (!fs.existsSync(arquivo)) {
     fs.writeFileSync(
       arquivo,

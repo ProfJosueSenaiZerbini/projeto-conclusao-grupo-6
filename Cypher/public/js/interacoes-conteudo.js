@@ -47,6 +47,16 @@ document.addEventListener("submit", async evento => {
         );
       }
     }
+    if (chave === "seguir" && Number.isInteger(dados.seguidores)) {
+      const perfil = decodeURIComponent(new URL(form.action).pathname.split("/").at(-2));
+      for (const contador of document.querySelectorAll("[data-pf-followers]")) {
+        if (contador.dataset.pfFollowers !== perfil) continue;
+        contador.querySelector("[data-pf-followers-total]").textContent =
+          dados.seguidores.toLocaleString("pt-BR");
+        contador.querySelector("[data-pf-followers-label]").textContent =
+          dados.seguidores === 1 ? "seguidor" : "seguidores";
+      }
+    }
     window.cypherAvisar?.(
         chave === "curtir"
           ? ativo

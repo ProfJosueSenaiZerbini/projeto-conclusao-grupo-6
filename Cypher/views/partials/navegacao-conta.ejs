@@ -1,11 +1,11 @@
 <%
   const profissionalSidebar = usuario.tipoConta === 'profissional' && !usuario.demonstracao;
+  const perfilSidebar = { href: '/perfil', label: 'Meu perfil', avatar: true };
   const principal = [
     { href: '/descoberta', label: 'Descoberta' },
     { href: '/busca', label: 'Busca' },
     { href: '/mensagens', label: 'Mensagens' },
     { href: '/notificacoes', label: 'Notificações', count: typeof quantidadeNaoLidas !== 'undefined' ? quantidadeNaoLidas : 0 },
-    { href: '/perfil', label: 'Meu perfil', avatar: true },
   ];
   const explorar = [
     { href: '/obras', label: 'Obras' },
@@ -39,7 +39,7 @@
 %>
 <% if (modoMenu === 'mobile') {
   const gruposMobile = [
-    { nome: 'Seu dia a dia', links: principal },
+    { nome: 'Seu dia a dia', links: [...principal, perfilSidebar] },
     { nome: 'Explorar a cena', links: explorar },
     ...(trabalho.length ? [{ nome: 'Seu trabalho', links: trabalho }] : []),
     ...gruposMais,
@@ -73,9 +73,12 @@
     <div class="sidebar-top">
       <div class="sidebar-brand-row">
         <a class="logo logo-compact" href="/descoberta" aria-label="Cypher — início">
-          <span class="discovery-rail-mark" hidden aria-hidden="true"><%- icones.crown %></span>
-          <span class="logo-mark" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span class="logo-word">CYPHER</span>
+          <svg class="cy-sidebar-tag" viewBox="0 0 72 48" aria-hidden="true" focusable="false">
+            <path class="cy-tag-swipe" d="M5 43 48 31l15 1-28 10-22 4Z"/>
+            <path class="cy-tag-letter" d="M34 5 18 8 6 19 2 34 10 42 28 39 39 28 32 22 23 28 14 31 17 22 25 17 34 16 44 8Z"/>
+            <path class="cy-tag-letter" d="m48 5 7 11 10-13 6 4-14 22-7 15-12 2 8-18L36 9Z"/>
+            <path class="cy-tag-glint" d="m8 17 9-7 10-2M60 13l6-8"/>
+          </svg>
         </a>
         <button class="icon-button mobile-close" type="button" data-sidebar-close aria-label="Fechar menu">
           <span class="lucide-icon" aria-hidden="true"><%- icones.x %></span>
@@ -104,6 +107,15 @@
       <% } %>
     </nav>
     <div class="sidebar-bottom">
+      <% const capaPerfilSidebar = typeof midiasUsuario === 'function'
+        ? midiasUsuario('perfil', usuario.id).find(midia => midia.posicao === 'capa')
+        : null; %>
+      <%- include('componentes/link-sidebar', {
+        link: perfilSidebar,
+        ativo: linkAtivoSidebar(perfilSidebar.href),
+        cartaoPerfil: true,
+        capaCartaoPerfil: capaPerfilSidebar ? '/midias-de-publicacao/' + encodeURIComponent(capaPerfilSidebar.id) : ''
+      }) %>
       <button class="side-link sidebar-more<%= maisAtivo ? ' active' : '' %>" type="button" data-sidebar-more aria-label="Mais opções" aria-controls="recursos-menu" aria-expanded="false">
         <span class="side-icon sidebar-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
         <span class="side-link-label">Mais</span>

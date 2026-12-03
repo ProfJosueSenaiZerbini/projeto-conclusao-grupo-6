@@ -59,6 +59,7 @@
         return;
       }
       resultados.replaceChildren(...novos.childNodes);
+      document.dispatchEvent(new Event("cypher:atualizar-trilhos"));
       const voltar = document.querySelector(".et-filter ~ .et-back");
       if (voltar)
         voltar.href = pagina.querySelector(".et-filter ~ .et-back").href;
