@@ -82,6 +82,13 @@ try {
   seed("novo-contato");
   seed("2funflow");
   seed("lezin");
+  // Um @ igual ao do catálogo não dá direito ao retrato de demonstração.
+  ok(() => assert.equal(contato.listarContatosDisponiveis("autor").find(p => p.usuario_id === "2funflow")?.foto, ""));
+  const registrarPerfilCatalogo = db.prepare(
+    "INSERT INTO catalogo_cena(tipo,id,chave,dados_json,atualizado_em) VALUES ('perfil',?,?,?,?)"
+  );
+  for (const slug of ["2funflow","lezin"])
+    registrarPerfilCatalogo.run(slug, "teste:perfil:" + slug, JSON.stringify({ slug }), Date.now());
   ok(() => assert.equal(contato.listarContatosDisponiveis("autor").find(p => p.usuario_id === "2funflow")?.foto, "/img/cena/perfis/2funflow.jpg"));
   const conversaLezin = contato.iniciarConversa("autor", "lezin");
   contato.enviarMensagem("autor", conversaLezin, "Conversa com Lezin", "foto-lezin-teste-12345");

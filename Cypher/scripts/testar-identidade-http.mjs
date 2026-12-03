@@ -103,7 +103,13 @@ try{
   assert.doesNotMatch(htmlPublico,/CYP-[A-Z0-9]+|ID CYPHER/);
   const duplicado=await post('/cadastro',dados('duplicado@teste.local','ARTISTA.TESTE'));assert.equal(duplicado.status,409);
   assert.equal((await post('/cadastro',{...dados('consumidor@teste.local','consumidor'),categorias:'Rapper'})).status,400);
-  assert.equal((await post('/cadastro',da…236 tokens truncated…/identidade',{...identidadeInicial,nomePublicoPresente:'1'},cookiePro)).status,303);
+  assert.equal((await post('/cadastro',dados('consumidor@teste.local','consumidor'))).status,303);assert.equal((await post('/confirmar-email',{token:tokenEmail('consumidor@teste.local')})).status,200);
+  const cookieConsumidor=await login('consumidor');const antes=db.prepare("SELECT id,email,senha_hash FROM usuarios WHERE email='consumidor@teste.local'").get();
+  const perfilCons=await req('/perfil',{cookie:cookieConsumidor});assert.equal(perfilCons.status,200);const perfilConsHtml=await perfilCons.text();assert.match(perfilConsHtml,/Espaço privado/);assert.doesNotMatch(perfilConsHtml,/data-profile-context|data-seal-editor|Catálogo autoral|Avaliações recebidas/);
+  assert.equal((await req('/artistas/consumidor',{cookie:cookiePro})).status,404);
+  const visitante = await req('/artistas/artista.teste?aba=atuacao',{cookie:cookieConsumidor});
+  assert.doesNotMatch(await visitante.text(), /De 1 a 3 anos/);
+  assert.equal((await post('/configuracoes/identidade',{...identidadeInicial,nomePublicoPresente:'1'},cookiePro)).status,303);
   assert.doesNotMatch(await (await req('/artistas/artista.teste',{cookie:cookieConsumidor})).text(),/Nome Completo do Artista/);
   assert.doesNotMatch(await (await req('/busca',{cookie:cookieConsumidor})).text(),/Nome Completo do Artista/);
   assert.equal((await post('/configuracoes/identidade',{...identidadeInicial,nomePublicoPresente:'1',nomePublico:'1'},cookiePro)).status,303);
