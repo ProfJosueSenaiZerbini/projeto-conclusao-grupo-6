@@ -1,3 +1,12 @@
+/* O texto é sempre escuro sobre o papel, independentemente da seção. */
+:root {
+  --cy-count-paper: #edc05e;
+  --cy-count-edge: #73561f;
+}
+:root.dark {
+  --cy-count-paper: #f0ca70;
+  --cy-count-edge: #e4d5af;
+}
 .cy-count-sticker {
   position: relative;
   isolation: isolate;
@@ -7,13 +16,12 @@
   margin-inline-start: 0.3em;
   padding: 0.26em 0.48em 0.3em;
   vertical-align: 0.08em;
-  color: #1e241b;
+  color: #211a0b;
   font:
     italic 900 max(15px, 0.85em)/1.1 "Space Grotesk",
     sans-serif;
   letter-spacing: -0.04em;
   white-space: nowrap;
-  text-shadow: 1px 1px #e6ddbd;
   transform: rotate(-4deg);
   filter: drop-shadow(1px 2px 1px #050a0659);
 }
@@ -22,17 +30,8 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  border: 3px solid #ded0ad;
-  background:
-    url("desgaste-sticker.svg") center / 90px 48px,
-    linear-gradient(
-      154deg,
-      transparent 44%,
-      #3b342823 44.5%,
-      #fff9dc70 45%,
-      transparent 46%
-    ),
-    #eeb541;
+  border: 2px solid var(--cy-count-edge);
+  background: var(--cy-count-paper);
   clip-path: polygon(
     1% 2%,
     19% 1%,
@@ -71,4 +70,15 @@
   background: linear-gradient(45deg, #8a815f, #eee7cf 52%, #a49875);
   clip-path: polygon(0 0, 100% 100%, 0 100%);
   pointer-events: none;
+}
+@media (forced-colors: active) {
+  .cy-count-sticker {
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    filter: none;
+  }
+  .cy-count-sticker::before,
+  .cy-count-sticker::after {
+    display: none;
+  }
 }

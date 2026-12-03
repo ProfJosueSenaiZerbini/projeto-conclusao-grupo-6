@@ -34,7 +34,7 @@
   font-size: clamp(23px, 2.1vw, 34px);
   letter-spacing: -0.045em;
 }
-.et-page h2 span {
+.et-page h2 span:not(.cy-count-sticker) {
   color: #bfc3ad;
 }
 .et-page svg {

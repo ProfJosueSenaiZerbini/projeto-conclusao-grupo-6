@@ -10,7 +10,12 @@
     </a>
     <dialog class="cp-dialog" aria-labelledby="cp-titulo">
       <div class="cp-corpo">
-        <header><div><span class="eyebrow">SUA PRESENÇA NA CYPHER</span><h2 id="cp-titulo">Completar perfil</h2></div><button class="pf-button" type="button" data-cp-fechar aria-label="Fechar assistente">✕</button></header>
+        <header class="cp-cabecalho">
+          <div><span class="eyebrow">SUA PRESENÇA NA CYPHER</span><h2 id="cp-titulo">Completar perfil</h2></div>
+          <button class="cp-botao cp-fechar" type="button" data-cp-fechar aria-label="Fechar assistente">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </header>
         <div class="cp-progresso"><span data-cp-etapa></span><progress max="100" value="<%= progresso.percentual %>" aria-label="Progresso do perfil"></progress></div>
         <h3 data-cp-pergunta tabindex="-1"></h3>
         <div data-cp-foto hidden><%- include('perfil-imagens', { arquivos: typeof midiasUsuario === 'function' ? midiasUsuario('perfil', usuario.id) : [], somenteFoto: true }) %></div>
@@ -18,9 +23,9 @@
           <div data-cp-campo></div>
           <p data-cp-estado role="status"></p>
           <footer>
-            <button type="button" class="pf-button" data-cp-pular>Pular por agora</button>
-            <button type="submit" class="pf-button primary" data-cp-salvar>Salvar e continuar</button>
-            <button type="button" class="pf-button primary" data-cp-concluir hidden>Fechar</button>
+            <button type="button" class="cp-botao" data-cp-pular>Pular por agora</button>
+            <button type="submit" class="cp-botao cp-botao--principal" data-cp-salvar>Salvar e continuar</button>
+            <button type="button" class="cp-botao cp-botao--principal" data-cp-concluir hidden>Fechar</button>
           </footer>
         </form>
       </div>
