@@ -14,6 +14,7 @@ process.env.CYPHER_DB_PATH=arquivo;process.env.NODE_ENV='test';
 const b=await import('../dist/src/app/models/bancoDados.js');
 const adm=await import('../dist/src/app/models/administracao.js');
 const val=await import('../dist/src/app/validators/validarIdentidade.js');
+const {versaoTermos,versaoPrivacidade}=await import('../dist/src/app/models/consentimentoConta.js');
 assert.equal(val.idadeNaData('2008-11-16','2026-11-16'),18);
 assert.equal(val.idadeNaData('2008-11-17','2026-11-16'),17);
 assert.equal(val.idadeNaData('2008-02-29','2026-02-28'),17);
@@ -39,7 +40,20 @@ try{
   const params=body=>{const p=new URLSearchParams();for(const [k,v]of Object.entries(body))for(const item of Array.isArray(v)?v:[v])p.append(k,String(item));return p;};
   const req=(rota,{method='GET',cookie='',body}={})=>fetch(`${base}${rota}`,{method,redirect:'manual',headers:{cookie:[cookie,csrf].filter(Boolean).join('; '),...(method==='POST'?{'content-type':'application/x-www-form-urlencoded','x-csrf-token':tokenCSRF}:{})},body:body?params(body):undefined});
   const post=(rota,body,cookie='')=>req(rota,{method:'POST',body,cookie});
-  const dados=(email,identificador,tipoConta='consumidor')=>({name:'Pessoa Consumidora',email,identificador,tipoConta,nascimento:'1990-06-15',password:senha,passwordConfirmation:senha,aceiteTermos:'sim',versaoTermos:'2026-11-24',versaoPrivacidade:'2026-11-24'});
+  const dados=(email,identificador,tipoConta='consumidor')=>({name:'Pessoa Consumidora',email,identificador,tipoConta,nascimento:'1990-06-15',password:senha,passwordConfirmation:senha,aceiteTermos:'sim',versaoTermos,versaoPrivacidade});
+  assert.ok(inicial.includes('name="versaoTermos" value="'+versaoTermos+'"'));
+  const paginaTermos=await req('/termos-de-uso');
+  assert.equal(paginaTermos.status,200);
+  const termosHtml=await paginaTermos.text();
+  assert.ok(termosHtml.includes('Versão '+versaoTermos));
+  assert.match(termosHtml,/não gera cobrança real/);
+  assert.match(termosHtml,/em até 7 dias/);
+  assert.ok(termosHtml.includes('href="/suporte"'));
+  const politicaHtml=await (await req('/politica-privacidade')).text();
+  assert.ok(politicaHtml.includes('Versão '+versaoPrivacidade));
+  assert.doesNotMatch(politicaHtml,/Arrependimento e reembolso/);
+  const comVersaoAntiga=await post('/cadastro',{...dados('versao-antiga@teste.local','versao.antiga'),versaoTermos:'2026-11-24'});
+  assert.equal(comVersaoAntiga.status,400);
   const contarEmail=(destino,titulo)=>fs.readdirSync(caixa).filter(n=>n.endsWith('.eml')).map(n=>fs.readFileSync(path.join(caixa,n),'utf8')).filter(m=>m.startsWith(`To: ${destino}\n`)&&m.includes(titulo)).length;
   const tokenEmail=email=>{const mensagens=fs.readdirSync(caixa).filter(n=>n.endsWith('.eml')).sort().reverse().map(n=>fs.readFileSync(path.join(caixa,n),'utf8'));const mensagem=mensagens.find(m=>m.startsWith(`To: ${email}\n`)&&m.includes('/confirmar-email?'));assert.ok(mensagem);return mensagem.match(/token=([a-f0-9]{64})/)[1];};
   const login=async(identificador,interno=false)=>{const r=await post(interno?'/admin/entrar':'/entrar',{[interno?'email':'identificador']:identificador,password:senha});assert.equal(r.status,interno?303:302);const prefixo=interno?'cypher_admin_session=':'cypher_session=';return r.headers.getSetCookie().find(c=>c.startsWith(prefixo))?.split(';')[0];};
@@ -57,6 +71,8 @@ try{
   assert.equal((await post('/cadastro',{...pro,respostasAtuacoesJson:JSON.stringify({Rapper:{tempoAtuacao:'iniciando'}})})).status,400);
   const registro=await post('/cadastro',pro);assert.equal(registro.status,303);assert.equal(registro.headers.get('location'),'/email/pendente');
   const idPro=db.prepare("SELECT id FROM usuarios WHERE email='pro@teste.local'").get();
+  const aceiteRegistrado=db.prepare('SELECT versao_termos,versao_privacidade FROM consentimentos_conta WHERE usuario_id=?').get(idPro.id);
+  assert.deepEqual(aceiteRegistrado,{versao_termos:versaoTermos,versao_privacidade:versaoPrivacidade});
   assert.equal(db.prepare('SELECT nome,nome_informado FROM perfis WHERE usuario_id=?').get(idPro.id).nome,pro.name);
   assert.equal(db.prepare('SELECT tratamento FROM perfis WHERE usuario_id=?').get(idPro.id).tratamento, 'feminino');
   const atuacaoInicial = db.prepare('SELECT respostas_json,visibilidades_json FROM respostas_atuacao_categoria WHERE usuario_id=? AND categoria=?').get(idPro.id,'Rapper');
@@ -365,6 +381,3 @@ try{
   assert.deepEqual(db.pragma('foreign_key_check'),[]);
   console.log('OK: cadastro em duas modalidades, aceite versionado, @ de 3–24 caracteres, confirmação/expiração/reenvio e troca de e-mail, nome completo e vulgo no perfil público, conversão irreversível, questionário mínimo, intervalos de 30 dias, exceções, preferências e privacidade.');
 }finally{db?.close();b.fecharBancoCypher();processo.kill();await fim;assert.equal(path.dirname(path.resolve(pasta)),path.resolve(os.tmpdir()));fs.rmSync(pasta,{recursive:true,force:true});}
-
-
-

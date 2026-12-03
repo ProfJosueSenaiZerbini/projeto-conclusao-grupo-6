@@ -7,6 +7,7 @@ export function criarClienteHttp(base, {caixaEmail}={}) {
   let csrf;
   let profissional;
   let administrador;
+  let versoesConsentimento;
   const nativo = globalThis.fetch;
   const cliente = async (url, options = {}) => {
     if (!csrf) {
@@ -27,8 +28,20 @@ export function criarClienteHttp(base, {caixaEmail}={}) {
       dados.identificador ??= `teste_${createHash('sha256').update(String(dados.email)).digest('hex').slice(0,16)}`;
       dados.nascimento ??= '1990-01-01';
       dados.aceiteTermos ??= 'sim';
-      dados.versaoTermos ??= '2026-11-24';
-      dados.versaoPrivacidade ??= '2026-11-24';
+      if (!versoesConsentimento && (dados.versaoTermos == null || dados.versaoPrivacidade == null)) {
+        const pagina = await nativo(`${base}/cadastro`, { headers: { cookie: csrf } });
+        const html = await pagina.text();
+        if (!pagina.ok) throw new Error("Cadastro indisponível para consultar versões.");
+        versoesConsentimento = Object.fromEntries(
+          ["versaoTermos", "versaoPrivacidade"].map(nome => {
+            const valor = html.match(new RegExp(`name="${nome}" value="([^"]+)"`))?.[1];
+            if (!valor) throw new Error(`Versão ausente no cadastro: ${nome}`);
+            return [nome, valor];
+          })
+        );
+      }
+      dados.versaoTermos ??= versoesConsentimento.versaoTermos;
+      dados.versaoPrivacidade ??= versoesConsentimento.versaoPrivacidade;
       options={...options,body:json?JSON.stringify(dados):new URLSearchParams(dados)};
     }
     let cookie = headers.get("cookie") ?? "";
