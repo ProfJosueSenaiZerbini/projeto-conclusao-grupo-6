@@ -37,7 +37,13 @@ await new Promise(resolve => reserva.close(resolve));
 const base = `http://127.0.0.1:${porta}`;
 const processo = spawn(process.execPath, ["dist/src/aplicacao.js"], {
   cwd: process.cwd(),
-  env: { ...process.env, PORT: String(porta), CYPHER_EMAIL_DIR: caixa },
+  env: {
+    ...process.env,
+    PORT: String(porta),
+    CYPHER_EMAIL_DIR: caixa,
+    CYPHER_PRIVACIDADE_RESPONSAVEL: "Instituição <de teste>",
+    CYPHER_PRIVACIDADE_EMAIL: "privacidade@teste.local",
+  },
   windowsHide: true,
   stdio: ["ignore", "pipe", "pipe"],
 });
@@ -281,6 +287,15 @@ try {
     "/politica-privacidade",
   ])
     assert.equal((await req(rota)).status, 200);
+  const politica = await (await req("/politica-privacidade")).text();
+  assert.ok(politica.includes("Versão " + consentimento.versaoPrivacidade));
+  assert.match(politica, /Instituição &lt;de teste&gt;/);
+  assert.match(politica, /href="mailto:privacidade@teste.local"/);
+  assert.match(politica, /Seus direitos e como pedir/);
+  assert.match(politica, /não verificada por documento/);
+  assert.match(politica, /Não há prazo automático geral de exclusão/);
+  const termos = await (await req("/termos-de-uso")).text();
+  assert.doesNotMatch(termos, /privacidade@teste.local|Seus direitos e como pedir/);
   const desconhecida = await req("/recuperar-senha", {
     body: { email: "ausente@teste.local" },
   });

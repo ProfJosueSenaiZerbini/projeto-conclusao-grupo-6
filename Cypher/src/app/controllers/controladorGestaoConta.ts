@@ -123,10 +123,21 @@ export function paginaEncerramento(req: Request, res: Response) {
 export function termosConta(req: Request, res: Response) {
   res.set("Cache-Control", "no-store");
   const privacidade = req.path === "/politica-privacidade";
+  const responsavel = process.env.CYPHER_PRIVACIDADE_RESPONSAVEL?.trim() ?? "";
+  const email = process.env.CYPHER_PRIVACIDADE_EMAIL?.trim() ?? "";
+  const contatoPrivacidade =
+    privacidade &&
+    responsavel.length > 0 &&
+    responsavel.length <= 200 &&
+    email.length <= 254 &&
+    /^[a-zA-Z0-9._+-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/.test(email)
+      ? { responsavel, email }
+      : null;
   return res.render("pages/politicas-conta", {
     title: privacidade ? "Política de Privacidade" : "Termos de Uso",
     stylesheet: "autenticacao",
     privacidade,
+    contatoPrivacidade,
     versao: privacidade ? versaoPrivacidade : versaoTermos,
   });
 }

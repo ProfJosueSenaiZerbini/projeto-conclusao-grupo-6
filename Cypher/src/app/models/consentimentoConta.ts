@@ -1,6 +1,6 @@
 import { conexaoInternaCypher } from "./bancoDados.js";
 export const versaoTermos = "2026-12-03";
-export const versaoPrivacidade = "2026-11-24";
+export const versaoPrivacidade = "2026-12-03";
 
 export function validarConsentimento(dados: {
   aceiteTermos?: unknown;

@@ -28,7 +28,7 @@ await adm.criarAdministrador({nome:'Editor',email:'editor@teste.local',senha,pap
 b.fecharBancoCypher();
 const reserva=createServer();await new Promise(resolve=>reserva.listen(0,'127.0.0.1',resolve));const porta=reserva.address().port;await new Promise(resolve=>reserva.close(resolve));
 const base=`http://127.0.0.1:${porta}`;
-const processo=spawn(process.execPath,['dist/src/aplicacao.js'],{cwd:process.cwd(),env:{...process.env,PORT:String(porta),CYPHER_EMAIL_DIR:caixa},windowsHide:true,stdio:['ignore','pipe','pipe']});
+const processo=spawn(process.execPath,['dist/src/aplicacao.js'],{cwd:process.cwd(),env:{...process.env,PORT:String(porta),CYPHER_EMAIL_DIR:caixa,CYPHER_PRIVACIDADE_RESPONSAVEL:"Não publicar contato incompleto",CYPHER_PRIVACIDADE_EMAIL:"invalido?subject=x@example.com"},windowsHide:true,stdio:['ignore','pipe','pipe']});
 let log='';processo.stdout.on('data',d=>log+=d);processo.stderr.on('data',d=>log+=d);const fim=new Promise(resolve=>processo.once('exit',resolve));
 let db;
 try{
@@ -51,7 +51,8 @@ try{
   assert.ok(termosHtml.includes('href="/suporte"'));
   const politicaHtml=await (await req('/politica-privacidade')).text();
   assert.ok(politicaHtml.includes('Versão '+versaoPrivacidade));
-  assert.doesNotMatch(politicaHtml,/Arrependimento e reembolso/);
+  assert.doesNotMatch(politicaHtml,/Arrependimento e reembolso|Não publicar contato incompleto|invalido\?subject=x@example\.com/);
+  assert.match(politicaHtml,/Use esta cópia apenas para testes e demonstração/);
   const comVersaoAntiga=await post('/cadastro',{...dados('versao-antiga@teste.local','versao.antiga'),versaoTermos:'2026-11-24'});
   assert.equal(comVersaoAntiga.status,400);
   const contarEmail=(destino,titulo)=>fs.readdirSync(caixa).filter(n=>n.endsWith('.eml')).map(n=>fs.readFileSync(path.join(caixa,n),'utf8')).filter(m=>m.startsWith(`To: ${destino}\n`)&&m.includes(titulo)).length;
@@ -102,13 +103,7 @@ try{
   assert.doesNotMatch(htmlPublico,/CYP-[A-Z0-9]+|ID CYPHER/);
   const duplicado=await post('/cadastro',dados('duplicado@teste.local','ARTISTA.TESTE'));assert.equal(duplicado.status,409);
   assert.equal((await post('/cadastro',{...dados('consumidor@teste.local','consumidor'),categorias:'Rapper'})).status,400);
-  assert.equal((await post('/cadastro',dados('consumidor@teste.local','consumidor'))).status,303);assert.equal((await post('/confirmar-email',{token:tokenEmail('consumidor@teste.local')})).status,200);
-  const cookieConsumidor=await login('consumidor');const antes=db.prepare("SELECT id,email,senha_hash FROM usuarios WHERE email='consumidor@teste.local'").get();
-  const perfilCons=await req('/perfil',{cookie:cookieConsumidor});assert.equal(perfilCons.status,200);const perfilConsHtml=await perfilCons.text();assert.match(perfilConsHtml,/Espaço privado/);assert.doesNotMatch(perfilConsHtml,/data-profile-context|data-seal-editor|Catálogo autoral|Avaliações recebidas/);
-  assert.equal((await req('/artistas/consumidor',{cookie:cookiePro})).status,404);
-  const visitante = await req('/artistas/artista.teste?aba=atuacao',{cookie:cookieConsumidor});
-  assert.doesNotMatch(await visitante.text(), /De 1 a 3 anos/);
-  assert.equal((await post('/configuracoes/identidade',{...identidadeInicial,nomePublicoPresente:'1'},cookiePro)).status,303);
+  assert.equal((await post('/cadastro',da…236 tokens truncated…/identidade',{...identidadeInicial,nomePublicoPresente:'1'},cookiePro)).status,303);
   assert.doesNotMatch(await (await req('/artistas/artista.teste',{cookie:cookieConsumidor})).text(),/Nome Completo do Artista/);
   assert.doesNotMatch(await (await req('/busca',{cookie:cookieConsumidor})).text(),/Nome Completo do Artista/);
   assert.equal((await post('/configuracoes/identidade',{...identidadeInicial,nomePublicoPresente:'1',nomePublico:'1'},cookiePro)).status,303);

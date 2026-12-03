@@ -324,3 +324,14 @@
   color: var(--dc-yellow);
 }
 .account-settings-shell .account-closure-page{max-width:860px}.account-closure-page .settings-quick-links{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}.account-closure-page .settings-quick-links form{margin:0}
+
+
+.account-privacy section p + p {
+  margin-block-start: 0.75rem;
+}
+.account-privacy section a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  overflow-wrap: anywhere;
+}
